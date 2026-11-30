@@ -100,6 +100,23 @@ try {
   assert.equal(await page.locator('.machine-row:visible').count(), 1);
   await shot('07-machines');
 
+  step('progress overview and machine chart');
+  await page.getByRole('navigation').getByRole('link', { name: 'Progress' }).click();
+  await page.getByRole('heading', { name: 'Progress' }).waitFor();
+  await page.getByText('Per week').waitFor();
+  await page.locator('a.machine-row', { hasText: 'Treadmill' }).getByText('Duration 20 min').waitFor();
+  await shot('08-progress');
+  await page.locator('a.machine-row', { hasText: 'Chest Press' }).click();
+  await page.getByRole('heading', { name: 'Chest Press' }).waitFor();
+  await page.locator('.big-num', { hasText: '42,5 kg' }).waitFor();
+  await page.locator('.chart-svg circle.dot').first().waitFor();
+  const box = await page.locator('.chart').boundingBox();
+  await page.mouse.click(box.x + box.width - 20, box.y + box.height / 2);
+  await page.locator('.chart-tip', { hasText: '42,5 kg' }).waitFor();
+  await page.getByRole('tab', { name: 'Volume' }).click();
+  await page.locator('.big-num', { hasText: '1.233 kg' }).waitFor();
+  await shot('09-machine-progress');
+
   step('export backup');
   await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export backup' }).click()]);
@@ -108,7 +125,7 @@ try {
   assert.equal(backup.app, 'setto');
   assert.equal(backup.data.workouts.length, 2);
   assert.equal(backup.data.machines.length, 1);
-  await shot('08-settings');
+  await shot('10-settings');
 
   step('import (replace) into a fresh browser profile');
   const ctx2 = await browser.newContext({ ...devices['Pixel 7'], locale: 'de-DE' });

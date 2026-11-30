@@ -10,6 +10,7 @@ A slim gym log that runs as a Progressive Web App. Pick the machines you use, no
 - **Strength and cardio**: sets with + / − steppers for strength; speed, level, duration and distance for cardio.
 - **Your own photo** of a machine (downscaled, stored in IndexedDB) instead of the drawing.
 - **History** of all workouts; past workouts can be edited or deleted.
+- **Progress**: an overview with workouts, volume and time per week, your weekly streak, and a trend line for every machine you trained. Each machine has its own chart: top weight, estimated 1RM (Epley) and volume for strength machines; duration, distance, speed and level for cardio. Tap a point for the details. Weights in lb and kg are converted to your unit.
 - **Backup**: export everything as one JSON file (optionally with photos), import by merging or replacing.
 - **Offline and installable**: a service worker precaches the whole app; add it to the home screen.
 - kg or lb, decimal comma or dot, light and dark mode.
@@ -28,7 +29,9 @@ js/store.js           data model and IndexedDB access
 js/backup.js          export / import / merge (pure, unit-tested)
 js/catalog.js         catalog + custom machines
 js/illustrations.js   machine drawings (placeholders for now)
-js/views/             workout, machines, history, settings
+js/progress.js        progress numbers per machine and per week (pure, unit-tested)
+js/chart.js           hand-drawn SVG line, bar and sparkline charts (no library)
+js/views/             workout, machines, history, progress, settings
 data/catalog.json     machine catalog
 ```
 
@@ -52,7 +55,3 @@ Live at https://setto.logikkreise.de, served by nginx from a git checkout. Every
 ## Images
 
 Technogym and gym80 product photos can't be used in a public app, so Setto uses its own simple line drawings, one per machine type (`image.key` in the catalog), and lets users add a photo of their own machine, kept on the device. Right now generic placeholders are shown; real drawings go into `DRAWINGS` in `js/illustrations.js`. Manufacturer names are used only as plain text to describe the equipment; no logos.
-
-## Planned
-
-- Progress charts per machine (`store.entriesFor(machineId)` already returns the data).
