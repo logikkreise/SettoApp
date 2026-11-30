@@ -70,17 +70,29 @@ export function fromLocalInputs(day, time) {
 }
 
 /**
- * Start and end of a workout from one day and two clock times. An end time before the start
- * time is read as after midnight. No end time → endedAt null.
+ * Start and end of a workout from a day and two optional clock times.
+ * - no start time: the clock time is unknown (stored at noon so sorting by day still works)
+ * - no end time: a running workout keeps running; a finished one gets an unknown duration
+ * - an end time before the start time is read as after midnight
+ * Returns { startedAt, endedAt, timeUnknown, durationUnknown }, or null if the day is invalid.
  */
-export function workoutTimes(day, startTime, endTime) {
-  const startedAt = fromLocalInputs(day, startTime);
+export function workoutTimes(day, startTime, endTime, { running = false } = {}) {
+  const timeUnknown = !startTime;
+  const startedAt = fromLocalInputs(day, startTime || '12:00');
   if (!startedAt) return null;
-  let endedAt = endTime ? fromLocalInputs(day, endTime) : null;
+  let endedAt = !timeUnknown && endTime ? fromLocalInputs(day, endTime) : null;
   if (endedAt && endedAt <= startedAt) {
     const next = new Date(endedAt);
     next.setDate(next.getDate() + 1);
     endedAt = next.toISOString();
   }
-  return { startedAt, endedAt };
+  const durationUnknown = !endedAt;
+  if (!endedAt && !running) endedAt = startedAt;
+  return { startedAt, endedAt, timeUnknown, durationUnknown };
+}
+
+/** Length of a finished workout in ms, or null while running or when its times were not given. */
+export function workoutDuration(w) {
+  if (!w.endedAt || w.timeUnknown || w.durationUnknown) return null;
+  return Math.max(0, new Date(w.endedAt) - new Date(w.startedAt));
 }

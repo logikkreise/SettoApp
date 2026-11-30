@@ -4,7 +4,7 @@ import { h, toast, confirmDialog, dialog } from '../ui.js';
 import * as store from '../store.js';
 import { getMachine, isCardio, settingsFor, subtitle } from '../catalog.js';
 import { go, rerender, debounced } from '../router.js';
-import { uid, fmtDate, fmtTime, fmtDuration, fmtNum, fmtInputNum, parseNum, volume, isoDay, isoTime, workoutTimes } from '../util.js';
+import { uid, fmtDate, fmtTime, fmtDuration, fmtNum, fmtInputNum, parseNum, volume, isoDay, isoTime, workoutTimes, workoutDuration } from '../util.js';
 import { pageHeader, machineThumb, settingField, entrySummary, settingsChips, emptyState, icon } from './common.js';
 import { t } from '../i18n.js';
 
@@ -27,11 +27,9 @@ export async function renderToday() {
   const pastBtn = h('button', {
     class: 'link-btn',
     onclick: async () => {
-      const start = new Date();
-      start.setDate(start.getDate() - 1);
-      start.setMinutes(0, 0, 0);
-      const end = new Date(start.getTime() + 60 * 60000);
-      const times = await askWorkoutTimes(t('today.pastTitle'), { startedAt: start.toISOString(), endedAt: end.toISOString() }, { requireEnd: true });
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const times = await askWorkoutTimes(t('today.pastTitle'), { startedAt: yesterday.toISOString(), timeUnknown: true, durationUnknown: true });
       if (!times) return;
       const w = await store.createPastWorkout(times);
       go(`#/machines?pick=${w.id}`);
@@ -60,7 +58,8 @@ export async function renderToday() {
 
 function workoutStats(w) {
   const parts = [t('count.machines', { n: w.entries.length })];
-  if (w.endedAt) parts.push(fmtDuration(new Date(w.endedAt) - new Date(w.startedAt)));
+  const ms = workoutDuration(w);
+  if (ms != null) parts.push(fmtDuration(ms));
   const byUnit = {};
   for (const e of w.entries) byUnit[e.unit || 'kg'] = (byUnit[e.unit || 'kg'] || 0) + volume(e.sets);
   for (const [unit, v] of Object.entries(byUnit)) if (v) parts.push(t('workout.volume', { value: `${fmtNum(v, 0)} ${unit}` }));
@@ -104,12 +103,11 @@ export async function renderWorkout({ id }) {
           go('#/');
           return;
         }
-        if (Date.now() - new Date(w.startedAt) > STALE_MS) {
-          // Started long ago (or backdated): ask when it ended instead of stamping "now".
-          const end = new Date(Math.min(Date.now(), new Date(w.startedAt).getTime() + 60 * 60000));
-          const times = await askWorkoutTimes(t('workout.whenTitle'), { startedAt: w.startedAt, endedAt: end.toISOString() }, { requireEnd: true });
-          if (!times) return;
-          Object.assign(w, times);
+        if (w.timeUnknown || Date.now() - new Date(w.startedAt) > STALE_MS) {
+          // Backdated or left open for long: "now" would be a wrong end, so the duration stays unknown.
+          // The real times can still be added with "Change date".
+          w.endedAt = w.startedAt;
+          w.durationUnknown = true;
         } else {
           w.endedAt = new Date().toISOString();
         }
@@ -130,17 +128,20 @@ export async function renderWorkout({ id }) {
     }, t('workout.delete')));
   }
 
-  const sub = active
-    ? t('workout.started', { time: fmtTime(w.startedAt) })
-    : `${fmtTime(w.startedAt)}–${fmtTime(w.endedAt)} · ${fmtDuration(new Date(w.endedAt) - new Date(w.startedAt))}`;
+  const duration = workoutDuration(w);
+  let sub = null;
+  if (w.timeUnknown) sub = null;
+  else if (active) sub = t('workout.started', { time: fmtTime(w.startedAt) });
+  else if (duration == null) sub = fmtTime(w.startedAt);
+  else sub = `${fmtTime(w.startedAt)}–${fmtTime(w.endedAt)} · ${fmtDuration(duration)}`;
 
   const editTimes = h('button', {
     class: 'link-btn',
     onclick: async () => {
-      const times = await askWorkoutTimes(t('workout.whenTitle'), w, { requireEnd: !active });
+      const times = await askWorkoutTimes(t('workout.whenTitle'), w, { running: active });
       if (!times) return;
       await saveNote.flush();
-      Object.assign(w, times);
+      store.setTimes(w, times);
       await store.saveWorkout(w);
       toast(t('common.saved'));
       // Giving a running workout an end time finishes it; show it on its own page then.
@@ -166,21 +167,23 @@ export async function renderWorkout({ id }) {
 const STALE_MS = 12 * 60 * 60000;
 
 /**
- * Dialog with a date, a start time and an end time. Resolves { startedAt, endedAt } or null.
- * Without requireEnd the end time may stay empty (the workout is still running).
+ * Dialog with a date and two optional clock times. Resolves the result of util.workoutTimes(), or null.
+ * For a running workout an empty end time keeps it running.
  */
-async function askWorkoutTimes(title, { startedAt, endedAt }, { requireEnd = false } = {}) {
+async function askWorkoutTimes(title, w, { running = false } = {}) {
   const field = (id, label, input) => h('div', { class: 'field' }, h('label', { for: id }, label), input);
-  const day = h('input', { id: 'wt-day', type: 'date', value: isoDay(startedAt), max: isoDay() });
-  const start = h('input', { id: 'wt-start', type: 'time', value: isoTime(startedAt) });
-  const end = h('input', { id: 'wt-end', type: 'time', value: endedAt ? isoTime(endedAt) : '' });
+  const knownEnd = w.endedAt && !w.timeUnknown && !w.durationUnknown;
+  const day = h('input', { id: 'wt-day', type: 'date', value: isoDay(w.startedAt), max: isoDay() });
+  const start = h('input', { id: 'wt-start', type: 'time', value: w.timeUnknown ? '' : isoTime(w.startedAt) });
+  const end = h('input', { id: 'wt-end', type: 'time', value: knownEnd ? isoTime(w.endedAt) : '' });
   const error = h('p', { class: 'small danger-text', role: 'alert' });
   const body = h('div', { class: 'stack' },
     field('wt-day', t('workout.date'), day),
     h('div', { class: 'grid-fields' },
-      field('wt-start', t('workout.from'), start),
-      field('wt-end', requireEnd ? t('workout.to') : t('workout.toOptional'), end),
+      field('wt-start', t('workout.fromOptional'), start),
+      field('wt-end', t('workout.toOptional'), end),
     ),
+    h('p', { class: 'muted small' }, t('workout.timesHelp')),
     error,
   );
   for (;;) {
@@ -190,9 +193,9 @@ async function askWorkoutTimes(title, { startedAt, endedAt }, { requireEnd = fal
       buttons: [{ label: t('common.cancel'), value: 'cancel', class: 'ghost' }, { label: t('common.save'), value: 'ok', class: 'primary' }],
     });
     if (result !== 'ok') return null;
-    const times = requireEnd && !end.value ? null : workoutTimes(day.value, start.value || '00:00', end.value);
+    const times = workoutTimes(day.value, start.value, end.value, { running });
     if (!times) error.textContent = t('workout.dateInvalid');
-    else if (new Date(times.startedAt) > new Date()) error.textContent = t('workout.dateFuture');
+    else if (day.value > isoDay() || (!times.timeUnknown && new Date(times.startedAt) > new Date())) error.textContent = t('workout.dateFuture');
     else return times;
   }
 }

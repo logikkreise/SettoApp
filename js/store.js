@@ -1,7 +1,9 @@
 // Data access for the app. Everything is stored locally in IndexedDB (see db.js).
 //
 // Data model (also the shape of the JSON backup, see backup.js):
-//   workout  { id, startedAt, endedAt|null, note, updatedAt, entries: [entry] }
+//   workout  { id, startedAt, endedAt|null, note, updatedAt, entries: [entry], timeUnknown?, durationUnknown? }
+//            endedAt null = still running. timeUnknown: no clock time was given (startedAt is noon of that day).
+//            durationUnknown: finished without an end time (endedAt = startedAt).
 //   entry    { id, machineId, machineName, kind: 'strength'|'cardio', unit: 'kg'|'lb',
 //              settings: { [settingId]: value }, sets: [{ weight, reps }], note }
 //            For cardio machines, duration/distance/level live in `settings` and `sets` is empty.
@@ -61,8 +63,18 @@ export async function startWorkout() {
 }
 
 /** A workout that already happened (e.g. yesterday). It is created finished, so it never blocks "Start workout". */
-export function createPastWorkout({ startedAt, endedAt }) {
-  return saveWorkout({ id: uid(), startedAt, endedAt, note: '', entries: [] });
+export function createPastWorkout(times) {
+  return saveWorkout(setTimes({ id: uid(), note: '', entries: [] }, times));
+}
+
+/** Applies the result of util.workoutTimes() to a workout; the flags are only stored when true. */
+export function setTimes(workout, { startedAt, endedAt, timeUnknown, durationUnknown }) {
+  Object.assign(workout, { startedAt, endedAt });
+  for (const [key, on] of Object.entries({ timeUnknown, durationUnknown })) {
+    if (on) workout[key] = true;
+    else delete workout[key];
+  }
+  return workout;
 }
 
 /** Most recent logged entry for a machine, optionally skipping one entry id. */
