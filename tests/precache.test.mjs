@@ -22,7 +22,7 @@ test('service worker precaches every app file', async () => {
   const files = [
     'index.html', 'manifest.webmanifest',
     ...(await walk(join(root, 'js'))), ...(await walk(join(root, 'css'))), ...(await walk(join(root, 'data'))),
-    ...(await walk(join(root, 'icons'))).filter((f) => f.endsWith('.png') || f === 'icons/icon.svg'),
+    ...(await walk(join(root, 'icons'))).filter((f) => f.endsWith('.png') || f === 'icons/setto.svg'),
   ];
   const missing = files.filter((f) => !assets.has(f));
   assert.deepEqual(missing, [], `Add to ASSETS in sw.js: ${missing.join(', ')}`);
