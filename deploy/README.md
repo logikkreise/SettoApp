@@ -61,7 +61,7 @@ Copy the printed `ssh-ed25519 …` line into GitHub: [SettoApp → Settings → 
 sudo -u setto-deploy -H git clone git@github-setto:logikkreise/SettoApp.git /var/www/setto
 ```
 
-This deploys `main`. (Until the app's first pull request is merged, `main` has no app yet; use `sudo -u setto-deploy git -C /var/www/setto checkout claude/project-thread-0znqfs` meanwhile. Once it is merged, `setto-deploy` always deploys `main`, whichever branch is checked out.)
+This deploys `main`. (Until the app and deploy pull requests are merged, `main` has neither the app nor these files; use `sudo -u setto-deploy git -C /var/www/setto checkout claude/project-thread-ae2bjy` meanwhile (the deploy pull request, which includes the app and the `deploy/` folder). Once it is merged, `setto-deploy` always deploys `main`, whichever branch is checked out.)
 
 ## 3. HTTPS certificate
 
