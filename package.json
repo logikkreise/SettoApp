@@ -1,6 +1,6 @@
 {
   "name": "setto",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "A slim, offline gym log PWA. No build step: the repository root is the website.",
   "type": "module",

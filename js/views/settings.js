@@ -4,14 +4,24 @@ import { h, toast, dialog, confirmDialog } from '../ui.js';
 import * as store from '../store.js';
 import { buildBackup, validateBackup, mergeData, dataUrlToBlob } from '../backup.js';
 import { rerender } from '../router.js';
-import { isoDay, fmtNum } from '../util.js';
+import { isoDay, fmtNum, fmtDate } from '../util.js';
 import { pageHeader } from './common.js';
 import { APP_VERSION } from '../version.js';
+import { t, LANGUAGES, languageChoice, setLanguage, detectLanguage } from '../i18n.js';
 
 export async function renderSettings() {
   const prefs = await store.getPrefs();
 
-  const unitSwitch = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Weight unit' },
+  const autoName = LANGUAGES.find((l) => l.id === detectLanguage()).name;
+  const langSelect = h('select', {
+    id: 'lang',
+    onchange: (e) => setLanguage(e.target.value),
+  },
+    h('option', { value: 'auto', selected: languageChoice() === 'auto' }, t('settings.languageAuto', { name: autoName })),
+    LANGUAGES.map((l) => h('option', { value: l.id, lang: l.id, selected: languageChoice() === l.id }, l.name)),
+  );
+
+  const unitSwitch = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': t('settings.weightUnit') },
     ['kg', 'lb'].map((u) => h('button', {
       class: prefs.unit === u ? 'on' : '', role: 'radio', 'aria-checked': String(prefs.unit === u),
       onclick: async () => { await store.setPrefs({ unit: u }); rerender(); },
@@ -20,8 +30,8 @@ export async function renderSettings() {
 
   const stepKey = prefs.unit === 'lb' ? 'stepLb' : 'stepKg';
   const stepSelect = h('select', {
-    'aria-label': 'Weight step',
-    onchange: async (e) => { await store.setPrefs({ [stepKey]: Number(e.target.value) }); toast('Saved'); },
+    'aria-label': t('settings.step'),
+    onchange: async (e) => { await store.setPrefs({ [stepKey]: Number(e.target.value) }); toast(t('common.saved')); },
   }, (prefs.unit === 'lb' ? [1, 2.5, 5, 10] : [0.5, 1, 1.25, 2.5, 5]).map((v) => h('option', { value: v, selected: prefs[stepKey] === v }, `${fmtNum(v)} ${prefs.unit}`)));
 
   // Export
@@ -40,16 +50,16 @@ export async function renderSettings() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     await store.setPrefs({ lastExportAt: new Date().toISOString() });
-    toast('Backup downloaded');
+    toast(t('settings.downloaded'));
   };
   const canShareFiles = !!navigator.canShare && navigator.canShare({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] });
   const share = async () => {
     const file = await exportFile();
     try {
-      await navigator.share({ files: [file], title: 'Setto backup' });
+      await navigator.share({ files: [file], title: t('settings.shareTitle') });
       await store.setPrefs({ lastExportAt: new Date().toISOString() });
     } catch (err) {
-      if (err.name !== 'AbortError') toast('Sharing failed, try Download instead');
+      if (err.name !== 'AbortError') toast(t('settings.shareFailed'));
     }
   };
 
@@ -64,57 +74,60 @@ export async function renderSettings() {
   });
 
   // Storage
-  const storageInfo = h('p', { class: 'muted small' }, 'Checking storage…');
-  const persistBtn = h('button', { class: 'btn small', hidden: true }, 'Keep data safe');
+  const storageInfo = h('p', { class: 'muted small' }, t('settings.checkingStorage'));
+  const persistBtn = h('button', { class: 'btn small', hidden: true }, t('settings.persist'));
   (async () => {
     const persisted = await navigator.storage?.persisted?.();
     const est = await navigator.storage?.estimate?.();
-    const used = est?.usage != null ? `${fmtNum(est.usage / 1024 / 1024, 1)} MB used. ` : '';
-    storageInfo.textContent = used + (persisted
-      ? 'The browser will keep this data unless you delete it.'
-      : 'The browser may clear this data if the device runs low on space. Export a backup now and then.');
+    const used = est?.usage != null ? `${t('settings.used', { size: `${fmtNum(est.usage / 1024 / 1024, 1)} MB` })} ` : '';
+    storageInfo.textContent = used + (persisted ? t('settings.persisted') : t('settings.notPersisted'));
     if (!persisted && navigator.storage?.persist) {
       persistBtn.hidden = false;
       persistBtn.onclick = async () => {
         const ok = await navigator.storage.persist();
-        toast(ok ? 'Storage is now persistent' : 'The browser declined. Installing the app usually helps.');
+        toast(ok ? t('settings.persistOk') : t('settings.persistDeclined'));
         rerender();
       };
     }
   })();
 
   return h('section', { class: 'view' },
-    pageHeader('Settings'),
+    pageHeader(t('settings.title')),
     h('section', { class: 'section card' },
-      h('h2', {}, 'Units'),
-      h('div', { class: 'setting-row' }, h('span', {}, 'Weight unit'), unitSwitch),
-      h('div', { class: 'setting-row' }, h('span', {}, 'Step for + / −'), stepSelect),
-      h('p', { class: 'muted small' }, 'Applies to new exercises. Each logged exercise keeps the unit it was logged in.'),
+      h('h2', {}, t('settings.language')),
+      h('div', { class: 'setting-row' }, h('label', { for: 'lang' }, t('settings.appLanguage')), langSelect),
+      h('p', { class: 'muted small' }, t('settings.languageHelp')),
     ),
     h('section', { class: 'section card' },
-      h('h2', {}, 'Backup'),
+      h('h2', {}, t('settings.units')),
+      h('div', { class: 'setting-row' }, h('span', {}, t('settings.weightUnit')), unitSwitch),
+      h('div', { class: 'setting-row' }, h('span', {}, t('settings.stepLabel')), stepSelect),
+      h('p', { class: 'muted small' }, t('settings.unitsHelp')),
+    ),
+    h('section', { class: 'section card' },
+      h('h2', {}, t('settings.backup')),
       h('p', { class: 'muted small' },
-        'Your data lives only on this device. Export a backup file to keep it safe or move it to another phone.',
-        prefs.lastExportAt ? ` Last export: ${new Date(prefs.lastExportAt).toLocaleDateString()}.` : ''),
-      h('label', { class: 'check-row', for: 'inc-photos' }, includePhotos, 'Include machine photos'),
+        t('settings.backupHelp'),
+        prefs.lastExportAt ? ` ${t('settings.lastExport', { date: fmtDate(prefs.lastExportAt, { day: 'numeric', month: 'short', year: 'numeric' }) })}` : ''),
+      h('label', { class: 'check-row', for: 'inc-photos' }, includePhotos, t('settings.includePhotos')),
       h('div', { class: 'row-actions left' },
-        h('button', { class: 'btn primary', onclick: download }, 'Export backup'),
-        canShareFiles ? h('button', { class: 'btn', onclick: share }, 'Share…') : null,
+        h('button', { class: 'btn primary', onclick: download }, t('settings.export')),
+        canShareFiles ? h('button', { class: 'btn', onclick: share }, t('settings.share')) : null,
       ),
       h('div', { class: 'row-actions left' },
         importInput,
-        h('button', { class: 'btn', onclick: () => importInput.click() }, 'Import backup…'),
+        h('button', { class: 'btn', onclick: () => importInput.click() }, t('settings.import')),
       ),
     ),
     h('section', { class: 'section card' },
-      h('h2', {}, 'Storage'),
+      h('h2', {}, t('settings.storage')),
       storageInfo,
       persistBtn,
     ),
     h('section', { class: 'section card' },
-      h('h2', {}, 'About'),
-      h('p', { class: 'small' }, `Setto ${APP_VERSION}. A slim gym log that works offline. No account, no tracking, no server storage.`),
-      h('p', { class: 'muted small' }, 'Technogym and gym80 are trademarks of their owners. Setto is not affiliated with them. Machine names are used only to describe the equipment; drawings are Setto’s own.'),
+      h('h2', {}, t('settings.about')),
+      h('p', { class: 'small' }, t('settings.aboutText', { version: APP_VERSION })),
+      h('p', { class: 'muted small' }, t('settings.trademarks')),
     ),
   );
 }
@@ -124,33 +137,36 @@ async function importBackup(file) {
   try {
     parsed = JSON.parse(await file.text());
   } catch {
-    toast('That file is not valid JSON.');
+    toast(t('import.notJson'));
     return;
   }
   const result = validateBackup(parsed);
   if (!result.ok) {
     await dialog({
-      title: 'Cannot import',
-      body: h('div', {}, result.errors.slice(0, 6).map((e) => h('p', { class: 'small' }, e))),
-      buttons: [{ label: 'OK', value: 'ok', class: 'primary' }],
+      title: t('import.cannot'),
+      body: h('div', {}, result.errors.slice(0, 6).map((e) => h('p', { class: 'small' }, t(e.key, e.vars)))),
+      buttons: [{ label: t('common.ok'), value: 'ok', class: 'primary' }],
     });
     return;
   }
   const c = result.counts;
   const choice = await dialog({
-    title: 'Import backup',
+    title: t('import.title'),
     body: h('div', {},
-      h('p', {}, `${c.workouts} workouts, ${c.machines} custom machines, ${c.profiles} machine settings, ${c.photos} photos.`),
-      h('p', { class: 'muted small' }, 'Merge keeps your current data and adds the backup. Replace deletes everything on this device first.'),
+      h('p', {}, [
+        t('count.workouts', { n: c.workouts }), t('count.customMachines', { n: c.machines }),
+        t('count.machineSettings', { n: c.profiles }), t('count.photos', { n: c.photos }),
+      ].join(', ') + '.'),
+      h('p', { class: 'muted small' }, t('import.help')),
     ),
     buttons: [
-      { label: 'Cancel', value: 'cancel', class: 'ghost' },
-      { label: 'Replace', value: 'replace', class: 'danger' },
-      { label: 'Merge', value: 'merge', class: 'primary' },
+      { label: t('common.cancel'), value: 'cancel', class: 'ghost' },
+      { label: t('import.replace'), value: 'replace', class: 'danger' },
+      { label: t('import.merge'), value: 'merge', class: 'primary' },
     ],
   });
   if (choice !== 'merge' && choice !== 'replace') return;
-  if (choice === 'replace' && !(await confirmDialog('Replace all data?', 'All workouts, machines and photos on this device will be replaced by the backup.', 'Replace', true))) return;
+  if (choice === 'replace' && !(await confirmDialog(t('import.replaceTitle'), t('import.replaceText'), t('import.replace'), true))) return;
 
   try {
     const incoming = {
@@ -159,10 +175,10 @@ async function importBackup(file) {
     };
     const final = choice === 'merge' ? mergeData(await store.dumpAll(), incoming) : incoming;
     await store.restoreAll(final, { replace: true });
-    toast('Backup imported');
+    toast(t('import.done'));
     rerender();
   } catch (err) {
     console.error(err);
-    toast('Import failed. Your data was not changed.');
+    toast(t('import.failed'));
   }
 }

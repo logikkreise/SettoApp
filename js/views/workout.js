@@ -6,6 +6,7 @@ import { getMachine, isCardio, settingsFor, subtitle } from '../catalog.js';
 import { go, rerender, debounced } from '../router.js';
 import { uid, fmtDate, fmtTime, fmtDuration, fmtNum, fmtInputNum, parseNum, volume } from '../util.js';
 import { pageHeader, machineThumb, settingField, entrySummary, settingsChips, emptyState, icon } from './common.js';
+import { t } from '../i18n.js';
 
 // ---- Today ----
 
@@ -21,12 +22,12 @@ export async function renderToday() {
       const w = await store.startWorkout();
       go(`#/machines?pick=${w.id}`);
     },
-  }, 'Start workout');
+  }, t('today.start'));
 
   let lastCard = null;
   if (last) {
     lastCard = h('a', { class: 'card link-card', href: `#/w/${last.id}` },
-      h('p', { class: 'muted small' }, 'Last workout'),
+      h('p', { class: 'muted small' }, t('today.last')),
       h('h3', {}, fmtDate(last.startedAt)),
       h('p', { class: 'muted' }, workoutStats(last)),
     );
@@ -35,7 +36,7 @@ export async function renderToday() {
   return h('section', { class: 'view' },
     pageHeader('Setto'),
     h('div', { class: 'hero' },
-      h('p', { class: 'muted' }, last ? 'Ready for the next session?' : 'Log machines, settings and weights. Everything stays on this device.'),
+      h('p', { class: 'muted' }, last ? t('today.ready') : t('today.intro')),
       startBtn,
     ),
     lastCard,
@@ -43,11 +44,11 @@ export async function renderToday() {
 }
 
 function workoutStats(w) {
-  const parts = [`${w.entries.length} ${w.entries.length === 1 ? 'machine' : 'machines'}`];
+  const parts = [t('count.machines', { n: w.entries.length })];
   if (w.endedAt) parts.push(fmtDuration(new Date(w.endedAt) - new Date(w.startedAt)));
   const byUnit = {};
   for (const e of w.entries) byUnit[e.unit || 'kg'] = (byUnit[e.unit || 'kg'] || 0) + volume(e.sets);
-  for (const [unit, v] of Object.entries(byUnit)) if (v) parts.push(`${fmtNum(v, 0)} ${unit} volume`);
+  for (const [unit, v] of Object.entries(byUnit)) if (v) parts.push(t('workout.volume', { value: `${fmtNum(v, 0)} ${unit}` }));
   return parts.join(' · ');
 }
 
@@ -57,7 +58,7 @@ export { workoutStats };
 
 export async function renderWorkout({ id }) {
   const w = await store.getWorkout(id);
-  if (!w) return emptyState('Workout not found', 'It may have been deleted.', h('a', { class: 'btn', href: '#/' }, 'Back to start'));
+  if (!w) return emptyState(t('workout.notFound'), t('workout.notFoundText'), h('a', { class: 'btn', href: '#/' }, t('common.backToStart')));
   const active = !w.endedAt;
 
   const saveNote = debounced(() => store.saveWorkout(w));
@@ -68,8 +69,8 @@ export async function renderWorkout({ id }) {
     return h('a', { class: 'card entry-card', href: `#/w/${w.id}/e/${e.id}` },
       await machineThumb(machine || { name: e.machineName }, profile),
       h('div', { class: 'entry-body' },
-        h('h3', {}, machine?.name || e.machineName || 'Unknown machine'),
-        h('p', {}, entrySummary(e, machine) || h('span', { class: 'muted' }, 'Nothing logged yet')),
+        h('h3', {}, machine?.name || e.machineName || t('workout.unknownMachine')),
+        h('p', {}, entrySummary(e, machine) || h('span', { class: 'muted' }, t('workout.nothingLogged'))),
         settingsChips(e, machine, profile),
       ),
       icon('chevron', 'icon chevron'),
@@ -83,40 +84,40 @@ export async function renderWorkout({ id }) {
       onclick: async () => {
         await saveNote.flush();
         if (!w.entries.length) {
-          if (!(await confirmDialog('Discard workout?', 'Nothing was logged, so the workout will be removed.', 'Discard', true))) return;
+          if (!(await confirmDialog(t('workout.discardTitle'), t('workout.discardText'), t('workout.discard'), true))) return;
           await store.deleteWorkout(w.id);
           go('#/');
           return;
         }
         w.endedAt = new Date().toISOString();
         await store.saveWorkout(w);
-        toast('Workout saved');
+        toast(t('workout.saved'));
         go(`#/w/${w.id}`);
       },
-    }, 'Finish workout'));
+    }, t('workout.finish')));
   } else {
     actions.push(h('button', {
       class: 'btn ghost danger-text',
       onclick: async () => {
-        if (!(await confirmDialog('Delete workout?', `${fmtDate(w.startedAt)} will be removed from this device.`, 'Delete', true))) return;
+        if (!(await confirmDialog(t('workout.deleteTitle'), t('workout.deleteText', { date: fmtDate(w.startedAt) }), t('common.delete'), true))) return;
         await store.deleteWorkout(w.id);
-        toast('Workout deleted');
+        toast(t('workout.deleted'));
         go('#/history');
       },
-    }, 'Delete workout'));
+    }, t('workout.delete')));
   }
 
   const sub = active
-    ? `Started ${fmtTime(w.startedAt)}`
+    ? t('workout.started', { time: fmtTime(w.startedAt) })
     : `${fmtTime(w.startedAt)}–${fmtTime(w.endedAt)} · ${fmtDuration(new Date(w.endedAt) - new Date(w.startedAt))}`;
 
   return h('section', { class: 'view' },
-    pageHeader(active ? 'Workout' : fmtDate(w.startedAt), { back: active ? null : '#/history', sub }),
-    entries.length ? h('div', { class: 'stack' }, entries) : emptyState('No machines yet', 'Add the first machine you are using.'),
-    h('a', { class: 'btn block', href: `#/machines?pick=${w.id}` }, icon('plus'), 'Add machine'),
+    pageHeader(active ? t('workout.title') : fmtDate(w.startedAt), { back: active ? null : '#/history', sub }),
+    entries.length ? h('div', { class: 'stack' }, entries) : emptyState(t('workout.noMachines'), t('workout.noMachinesText')),
+    h('a', { class: 'btn block', href: `#/machines?pick=${w.id}` }, icon('plus'), t('workout.addMachine')),
     h('div', { class: 'field' },
-      h('label', { for: 'w-note' }, 'Notes'),
-      h('textarea', { id: 'w-note', rows: 2, placeholder: 'How did it go?', oninput: (e) => { w.note = e.target.value; saveNote(); } }, w.note || ''),
+      h('label', { for: 'w-note' }, t('workout.notes')),
+      h('textarea', { id: 'w-note', rows: 2, placeholder: t('workout.notesPlaceholder'), oninput: (e) => { w.note = e.target.value; saveNote(); } }, w.note || ''),
     ),
     h('div', { class: 'row-actions' }, actions),
   );
@@ -154,7 +155,7 @@ export async function addEntry(workoutId, machineId) {
 export async function renderEntry({ wid, eid }) {
   const w = await store.getWorkout(wid);
   const entry = w?.entries.find((e) => e.id === eid);
-  if (!entry) return emptyState('Exercise not found', null, h('a', { class: 'btn', href: '#/' }, 'Back'));
+  if (!entry) return emptyState(t('entry.notFound'), null, h('a', { class: 'btn', href: '#/' }, t('common.back')));
 
   const machine = (await getMachine(entry.machineId)) || { id: entry.machineId, name: entry.machineName, settings: [] };
   const [profile, last, prefs] = await Promise.all([
@@ -191,35 +192,35 @@ export async function renderEntry({ wid, eid }) {
   const addSettingBtn = h('button', {
     type: 'button', class: 'link-btn',
     onclick: async () => {
-      const label = await promptText('Add a setting', 'e.g. Foot plate, Pin hole, Bench angle');
+      const label = await promptText(t('setting.addTitle'), t('setting.addPlaceholder'));
       if (!label) return;
       await save.flush();
       profile.extraSettings = [...(profile.extraSettings || []), { id: `x-${uid().slice(0, 8)}`, label, type: 'position' }];
       await store.saveProfile(profile);
       rerender();
     },
-  }, '+ Add setting');
+  }, t('setting.add'));
 
   // Sets
   let setsSection = null;
   if (!cardio) {
     const rows = entry.sets.map((s, i) => h('div', { class: 'set-row' },
       h('span', { class: 'set-no' }, i + 1),
-      stepper({ value: s.weight, step, label: `Set ${i + 1} weight`, suffix: entry.unit, onChange: (v) => { s.weight = v; save(); } }),
-      stepper({ value: s.reps, step: 1, label: `Set ${i + 1} reps`, suffix: 'reps', onChange: (v) => { s.reps = v; save(); } }),
+      stepper({ value: s.weight, step, label: t('entry.setWeight', { n: i + 1 }), suffix: entry.unit, onChange: (v) => { s.weight = v; save(); } }),
+      stepper({ value: s.reps, step: 1, label: t('entry.setReps', { n: i + 1 }), suffix: t('unit.reps'), onChange: (v) => { s.reps = v; save(); } }),
       h('button', {
-        class: 'icon-btn small', 'aria-label': `Remove set ${i + 1}`,
+        class: 'icon-btn small', 'aria-label': t('entry.removeSet', { n: i + 1 }),
         onclick: async () => { entry.sets.splice(i, 1); await save.flush(); await store.saveWorkout(w); rerender(); },
       }, icon('close')),
     ));
     setsSection = h('section', { class: 'section' },
       h('div', { class: 'section-head' },
-        h('h2', {}, 'Sets'),
+        h('h2', {}, t('entry.sets')),
         h('button', {
           type: 'button', class: 'link-btn',
           onclick: async () => { entry.unit = entry.unit === 'kg' ? 'lb' : 'kg'; await store.saveWorkout(w); rerender(); },
-          title: 'Switch unit for this exercise',
-        }, `Unit: ${entry.unit}`),
+          title: t('entry.switchUnit'),
+        }, t('entry.unit', { unit: entry.unit })),
       ),
       h('div', { class: 'sets' }, rows),
       h('button', {
@@ -231,7 +232,7 @@ export async function renderEntry({ wid, eid }) {
           await rerender();
           document.querySelectorAll('.set-row')[entry.sets.length - 1]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         },
-      }, icon('plus'), 'Add set'),
+      }, icon('plus'), t('entry.addSet')),
     );
   }
 
@@ -239,7 +240,7 @@ export async function renderEntry({ wid, eid }) {
   let lastBox = null;
   if (last) {
     lastBox = h('div', { class: 'last-time' },
-      h('span', { class: 'muted small' }, `Last time · ${fmtDate(last.workout.startedAt, { day: 'numeric', month: 'short' })}`),
+      h('span', { class: 'muted small' }, `${t('entry.lastTime')} · ${fmtDate(last.workout.startedAt, { day: 'numeric', month: 'short' })}`),
       h('span', {}, entrySummary(last.entry, machine) || '–'),
       !cardio && last.entry.sets.length ? h('button', {
         class: 'link-btn',
@@ -249,37 +250,37 @@ export async function renderEntry({ wid, eid }) {
           await store.saveWorkout(w);
           rerender();
         },
-      }, 'Copy sets') : null,
+      }, t('entry.copySets')) : null,
     );
   }
 
   return h('section', { class: 'view' },
     pageHeader(machine.name, { back: `#/w/${w.id}`, sub: subtitle(machine) }),
     h('div', { class: 'machine-head' },
-      h('a', { href: `#/machine/${encodeURIComponent(machine.id)}`, 'aria-label': 'Machine details' }, await machineThumb(machine, profile, 'md')),
-      lastBox || h('p', { class: 'muted small' }, 'First time on this machine.'),
+      h('a', { href: `#/machine/${encodeURIComponent(machine.id)}`, 'aria-label': t('entry.machineDetails') }, await machineThumb(machine, profile, 'md')),
+      lastBox || h('p', { class: 'muted small' }, t('entry.firstTime')),
     ),
     h('section', { class: 'section' },
-      h('div', { class: 'section-head' }, h('h2', {}, cardio ? 'Session' : 'Machine settings'), addSettingBtn),
-      settingFields.length ? h('div', { class: 'grid-fields' }, settingFields) : h('p', { class: 'muted small' }, 'No settings yet.'),
+      h('div', { class: 'section-head' }, h('h2', {}, cardio ? t('entry.session') : t('entry.machineSettings')), addSettingBtn),
+      settingFields.length ? h('div', { class: 'grid-fields' }, settingFields) : h('p', { class: 'muted small' }, t('entry.noSettings')),
     ),
     setsSection,
     h('div', { class: 'field' },
-      h('label', { for: 'e-note' }, 'Note'),
-      h('input', { id: 'e-note', type: 'text', value: entry.note || '', placeholder: 'e.g. felt easy, go up next time', oninput: (e) => { entry.note = e.target.value; save(); } }),
+      h('label', { for: 'e-note' }, t('common.note')),
+      h('input', { id: 'e-note', type: 'text', value: entry.note || '', placeholder: t('entry.notePlaceholder'), oninput: (e) => { entry.note = e.target.value; save(); } }),
     ),
     h('div', { class: 'row-actions' },
       h('button', {
         class: 'btn ghost danger-text',
         onclick: async () => {
-          if (!(await confirmDialog('Remove exercise?', `${machine.name} will be removed from this workout.`, 'Remove', true))) return;
+          if (!(await confirmDialog(t('entry.removeTitle'), t('entry.removeText', { name: machine.name }), t('common.remove'), true))) return;
           await save.flush();
           w.entries = w.entries.filter((e) => e.id !== entry.id);
           await store.saveWorkout(w);
           go(`#/w/${w.id}`);
         },
-      }, 'Remove'),
-      h('a', { class: 'btn primary', href: `#/w/${w.id}` }, 'Done'),
+      }, t('common.remove')),
+      h('a', { class: 'btn primary', href: `#/w/${w.id}` }, t('common.done')),
     ),
   );
 }
@@ -297,9 +298,9 @@ function stepper({ value, step, label, suffix, onChange }) {
     onChange(next);
   };
   return h('div', { class: 'stepper' },
-    h('button', { type: 'button', class: 'step-btn', 'aria-label': `Decrease ${label}`, onclick: () => bump(-1) }, icon('minus')),
+    h('button', { type: 'button', class: 'step-btn', 'aria-label': t('entry.decrease', { label }), onclick: () => bump(-1) }, icon('minus')),
     h('div', { class: 'step-input' }, input, h('span', { class: 'unit' }, suffix)),
-    h('button', { type: 'button', class: 'step-btn', 'aria-label': `Increase ${label}`, onclick: () => bump(1) }, icon('plus')),
+    h('button', { type: 'button', class: 'step-btn', 'aria-label': t('entry.increase', { label }), onclick: () => bump(1) }, icon('plus')),
   );
 }
 
@@ -308,7 +309,7 @@ async function promptText(title, placeholder) {
   const result = await dialog({
     title,
     body: input,
-    buttons: [{ label: 'Cancel', value: 'cancel', class: 'ghost' }, { label: 'Add', value: 'ok', class: 'primary' }],
+    buttons: [{ label: t('common.cancel'), value: 'cancel', class: 'ghost' }, { label: t('common.add'), value: 'ok', class: 'primary' }],
   });
   return result === 'ok' ? input.value.trim() : null;
 }

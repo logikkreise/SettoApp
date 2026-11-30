@@ -1,5 +1,7 @@
 // Small pure helpers shared by the app and the tests.
 
+import { locale } from './i18n.js';
+
 export function uid() {
   if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -17,21 +19,21 @@ export function parseNum(value) {
 /** Formats a number without trailing zeros, using the locale's decimal separator. */
 export function fmtNum(n, maxDigits = 2) {
   if (n === null || n === undefined || n === '') return '';
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: maxDigits }).format(n);
+  return new Intl.NumberFormat(locale(), { maximumFractionDigits: maxDigits }).format(n);
 }
 
 /** Like fmtNum but without thousands separators, for values put back into inputs. */
 export function fmtInputNum(n) {
   if (n === null || n === undefined || n === '') return '';
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2, useGrouping: false }).format(n);
+  return new Intl.NumberFormat(locale(), { maximumFractionDigits: 2, useGrouping: false }).format(n);
 }
 
 export function fmtDate(iso, opts = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) {
-  return new Intl.DateTimeFormat(undefined, opts).format(new Date(iso));
+  return new Intl.DateTimeFormat(locale(), opts).format(new Date(iso));
 }
 
 export function fmtTime(iso) {
-  return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  return new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 }
 
 export function fmtDuration(ms) {
