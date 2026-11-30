@@ -6,9 +6,10 @@ import { renderToday, renderWorkout, renderEntry } from './views/workout.js';
 import { renderMachines, renderMachineDetail, renderMachineForm } from './views/machines.js';
 import { renderHistory } from './views/history.js';
 import { renderSettings } from './views/settings.js';
+import { renderProgress, renderMachineProgress } from './views/progress.js';
 import { emptyState } from './views/common.js';
 
-// [pattern, view, nav tab]. Progress charts will get their own route and tab later.
+// [pattern, view, nav tab].
 const ROUTES = [
   [/^\/$/, renderToday, 'today'],
   [/^\/w\/(?<id>[^/]+)$/, renderWorkout, 'today'],
@@ -18,6 +19,8 @@ const ROUTES = [
   [/^\/machine-new$/, renderMachineForm, 'machines'],
   [/^\/machine-edit\/(?<id>[^/]+)$/, renderMachineForm, 'machines'],
   [/^\/history$/, renderHistory, 'history'],
+  [/^\/progress$/, renderProgress, 'progress'],
+  [/^\/progress\/(?<id>[^/]+)$/, renderMachineProgress, 'progress'],
   [/^\/settings$/, renderSettings, 'settings'],
 ];
 

@@ -10,6 +10,7 @@ import { go, rerender, debounced } from '../router.js';
 import { uid, fmtDate } from '../util.js';
 import { pageHeader, machineThumb, settingField, entrySummary, emptyState, icon } from './common.js';
 import { addEntry, promptText } from './workout.js';
+import { progressTeaser } from './progress.js';
 
 const FILTERS = [
   { id: 'fav', label: 'Favorites', test: (m, p) => p?.favorite },
@@ -236,6 +237,7 @@ export async function renderMachineDetail({ id }) {
     ),
     h('section', { class: 'section' },
       h('h2', {}, 'History'),
+      await progressTeaser(machine, history),
       historyList.length ? h('div', { class: 'history-list' }, historyList) : h('p', { class: 'muted small' }, 'Not logged yet.'),
     ),
     machine.custom ? h('div', { class: 'row-actions' },
