@@ -48,7 +48,7 @@ export async function renderToday() {
   }
 
   return h('section', { class: 'view' },
-    pageHeader('Setto'),
+    pageHeader('Setto', { logo: true }),
     h('div', { class: 'hero' },
       h('p', { class: 'muted' }, last ? t('today.ready') : t('today.intro')),
       startBtn,
