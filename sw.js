@@ -2,7 +2,7 @@
 // When you change any file below, bump CACHE_VERSION (and APP_VERSION in js/version.js).
 // tests/precache.test.mjs checks that every app file is listed here.
 
-const CACHE_VERSION = 'setto-v0.6.1';
+const CACHE_VERSION = 'setto-v0.6.2';
 
 const ASSETS = [
   './',
@@ -67,10 +67,17 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    if (request.mode === 'navigate') {
-      return (await cache.match('index.html')) || fetch(request);
-    }
+    // Answer every request, page loads included, with the cached copy of that exact file.
+    // Opening an icon URL (as iOS and Firefox do for the home-screen icon) must get the
+    // image, not the app page.
     const cached = await cache.match(request, { ignoreSearch: true });
-    return cached || fetch(request);
+    if (cached) return cached;
+    try {
+      return await fetch(request);
+    } catch (err) {
+      // Offline and not cached: show the app for page loads, fail for everything else.
+      if (request.mode === 'navigate') return (await cache.match('index.html')) || Response.error();
+      throw err;
+    }
   })());
 });

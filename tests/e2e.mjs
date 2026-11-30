@@ -191,6 +191,14 @@ try {
   await page.getByLabel('App language').selectOption('auto');
   await page.getByRole('heading', { name: 'Einstellungen' }).waitFor();
 
+  step('icon URLs return the image, not the app page');
+  for (const icon of ['icons/setto-apple-touch-180.png', 'icons/setto-192.png']) {
+    const res = await page.goto(`${BASE}${icon}`);
+    assert.match(res.headers()['content-type'] || '', /^image\/png/, `${icon} served as ${res.headers()['content-type']}`);
+  }
+  await page.goto(BASE);
+  await page.getByRole('navigation').waitFor();
+
   step('works offline');
   await context.setOffline(true);
   await page.reload();
