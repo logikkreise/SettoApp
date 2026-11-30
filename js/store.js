@@ -60,6 +60,11 @@ export async function startWorkout() {
   return saveWorkout({ id: uid(), startedAt: now(), endedAt: null, note: '', entries: [] });
 }
 
+/** A workout that already happened (e.g. yesterday). It is created finished, so it never blocks "Start workout". */
+export function createPastWorkout({ startedAt, endedAt }) {
+  return saveWorkout({ id: uid(), startedAt, endedAt, note: '', entries: [] });
+}
+
 /** Most recent logged entry for a machine, optionally skipping one entry id. */
 export async function lastEntryFor(machineId, skipEntryId) {
   for (const w of await listWorkouts()) {

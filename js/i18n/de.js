@@ -41,6 +41,8 @@ export default {
   'today.last': 'Letztes Training',
   'today.ready': 'Bereit für die nächste Einheit?',
   'today.intro': 'Notiere Geräte, Einstellungen und Gewichte. Alles bleibt auf diesem Gerät.',
+  'today.logPast': 'Vergangenes Training eintragen',
+  'today.pastTitle': 'Wann hast du trainiert?',
 
   'workout.title': 'Training',
   'workout.volume': '{value} Volumen',
@@ -63,6 +65,14 @@ export default {
   'workout.addMachine': 'Gerät hinzufügen',
   'workout.notes': 'Notizen',
   'workout.notesPlaceholder': 'Wie lief es?',
+  'workout.changeDate': 'Datum ändern',
+  'workout.whenTitle': 'Datum und Uhrzeit',
+  'workout.date': 'Datum',
+  'workout.from': 'Von',
+  'workout.to': 'Bis',
+  'workout.toOptional': 'Bis (optional)',
+  'workout.dateInvalid': 'Bitte gib ein Datum und beide Uhrzeiten an.',
+  'workout.dateFuture': 'Das Training kann nicht in der Zukunft beginnen.',
 
   'entry.notFound': 'Übung nicht gefunden',
   'entry.setWeight': 'Satz {n} Gewicht',

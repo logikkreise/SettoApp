@@ -221,7 +221,7 @@ input[type="search"] { width: 100%; }
 
 .grid-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 
-input[type="text"], input[type="search"], select, textarea {
+input[type="text"], input[type="search"], input[type="date"], input[type="time"], select, textarea {
   width: 100%; min-height: 44px; padding: 10px 12px;
   border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: var(--surface); color: var(--text);

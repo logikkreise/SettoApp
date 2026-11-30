@@ -145,6 +145,33 @@ try {
   await p2.getByText('Hammer Row').waitFor();
   await ctx2.close();
 
+  step('move a workout to yesterday and log one for two days ago');
+  const dayOffset = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE'); };
+  await page.getByRole('navigation').getByRole('link', { name: 'Training' }).click();
+  await page.getByRole('button', { name: 'Datum ändern' }).click();
+  await page.getByLabel('Datum').fill(dayOffset(1));
+  await page.getByLabel('Von').fill('18:00');
+  await page.getByLabel('Bis (optional)').fill('19:10');
+  await shot('10a-change-date');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByText('18:00–19:10 · 1 h 10 min').waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Training' }).click();
+  await page.getByRole('button', { name: 'Vergangenes Training eintragen' }).click();
+  await page.getByLabel('Datum').fill(dayOffset(2));
+  await page.getByLabel('Von').fill('07:00');
+  await page.getByLabel('Bis', { exact: true }).fill('08:00');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByRole('tab', { name: 'Alle' }).click();
+  await page.getByPlaceholder('Geräte oder Muskeln suchen').fill('leg press');
+  await page.locator('button.machine-row:visible', { hasText: 'Leg Press' }).first().click();
+  await page.getByRole('link', { name: 'Fertig' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Verlauf' }).click();
+  await page.getByText('3 Trainings').waitFor();
+  const rows = page.locator('.workout-row');
+  assert.match(await rows.nth(1).innerText(), /18:00/);
+  assert.match(await rows.nth(2).innerText(), /Leg Press/);
+  await shot('10b-history-dates');
+
   step('switch language: Swedish, then English');
   await page.getByRole('navigation').getByRole('link', { name: 'Einstellungen' }).click();
   await page.getByLabel('App-Sprache').selectOption('sv');
