@@ -45,6 +45,8 @@ export default {
   'today.last': 'Last workout',
   'today.ready': 'Ready for the next session?',
   'today.intro': 'Log machines, settings and weights. Everything stays on this device.',
+  'today.logPast': 'Log a past workout',
+  'today.pastTitle': 'When did you train?',
 
   'workout.title': 'Workout',
   'workout.volume': '{value} volume',
@@ -67,6 +69,14 @@ export default {
   'workout.addMachine': 'Add machine',
   'workout.notes': 'Notes',
   'workout.notesPlaceholder': 'How did it go?',
+  'workout.changeDate': 'Change date',
+  'workout.whenTitle': 'Date and time',
+  'workout.date': 'Date',
+  'workout.from': 'From',
+  'workout.to': 'To',
+  'workout.toOptional': 'To (optional)',
+  'workout.dateInvalid': 'Please enter a date and both times.',
+  'workout.dateFuture': 'The workout cannot start in the future.',
 
   'entry.notFound': 'Exercise not found',
   'entry.setWeight': 'Set {n} weight',

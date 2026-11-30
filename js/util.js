@@ -52,3 +52,35 @@ export function isoDay(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+/** "HH:MM" in local time, for <input type="time">. */
+export function isoTime(date = new Date()) {
+  const d = new Date(date);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Local "YYYY-MM-DD" + "HH:MM" from date/time inputs → ISO timestamp, or null if the date is missing or invalid. */
+export function fromLocalInputs(day, time) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return null;
+  const [y, m, d] = day.split('-').map(Number);
+  const [hh, mm] = /^\d{1,2}:\d{2}/.test(time || '') ? time.split(':').map(Number) : [0, 0];
+  const date = new Date(y, m - 1, d, hh, mm);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+/**
+ * Start and end of a workout from one day and two clock times. An end time before the start
+ * time is read as after midnight. No end time → endedAt null.
+ */
+export function workoutTimes(day, startTime, endTime) {
+  const startedAt = fromLocalInputs(day, startTime);
+  if (!startedAt) return null;
+  let endedAt = endTime ? fromLocalInputs(day, endTime) : null;
+  if (endedAt && endedAt <= startedAt) {
+    const next = new Date(endedAt);
+    next.setDate(next.getDate() + 1);
+    endedAt = next.toISOString();
+  }
+  return { startedAt, endedAt };
+}

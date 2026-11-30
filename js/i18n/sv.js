@@ -41,6 +41,8 @@ export default {
   'today.last': 'Senaste passet',
   'today.ready': 'Redo för nästa pass?',
   'today.intro': 'Logga maskiner, inställningar och vikter. Allt stannar på den här enheten.',
+  'today.logPast': 'Logga ett tidigare pass',
+  'today.pastTitle': 'När tränade du?',
 
   'workout.title': 'Pass',
   'workout.volume': '{value} volym',
@@ -63,6 +65,14 @@ export default {
   'workout.addMachine': 'Lägg till maskin',
   'workout.notes': 'Anteckningar',
   'workout.notesPlaceholder': 'Hur gick det?',
+  'workout.changeDate': 'Ändra datum',
+  'workout.whenTitle': 'Datum och tid',
+  'workout.date': 'Datum',
+  'workout.from': 'Från',
+  'workout.to': 'Till',
+  'workout.toOptional': 'Till (valfritt)',
+  'workout.dateInvalid': 'Ange ett datum och båda tiderna.',
+  'workout.dateFuture': 'Passet kan inte börja i framtiden.',
 
   'entry.notFound': 'Övningen hittades inte',
   'entry.setWeight': 'Set {n} vikt',
