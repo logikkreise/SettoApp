@@ -45,6 +45,10 @@ Service workers need `localhost` or HTTPS.
 
 **Releasing a change:** bump `CACHE_VERSION` in `sw.js` and `APP_VERSION` in `js/version.js` (a test checks they match). Add any new file to `ASSETS` in `sw.js` (a test checks this too). Users see an "Update" prompt on their next visit.
 
+## Deployment
+
+Live at https://setto.logikkreise.de, served by nginx from a git checkout. Every push to `main` is tested and deployed by `.github/workflows/deploy.yml`. Server setup and updates: [deploy/README.md](deploy/README.md). The nginx site is in `deploy/nginx/`.
+
 ## Images
 
 Technogym and gym80 product photos can't be used in a public app, so Setto uses its own simple line drawings, one per machine type (`image.key` in the catalog), and lets users add a photo of their own machine, kept on the device. Right now generic placeholders are shown; real drawings go into `DRAWINGS` in `js/illustrations.js`. Manufacturer names are used only as plain text to describe the equipment; no logos.
@@ -52,4 +56,3 @@ Technogym and gym80 product photos can't be used in a public app, so Setto uses 
 ## Planned
 
 - Progress charts per machine (`store.entriesFor(machineId)` already returns the data).
-- Deployment on Ubuntu with nginx. Serve the repository root as static files over HTTPS; send `Cache-Control: no-cache` for `sw.js`, `index.html` and `manifest.webmanifest`.
