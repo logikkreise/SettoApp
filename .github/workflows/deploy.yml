@@ -55,6 +55,13 @@ jobs:
             -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
             setto-deploy@"$DEPLOY_HOST"
 
+      - name: Get this commit's version file
+        if: env.DEPLOY_HOST != ''
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: js/version.js
+          sparse-checkout-cone-mode: false
+
       - name: Check the site
         if: env.DEPLOY_HOST != ''
         run: |
