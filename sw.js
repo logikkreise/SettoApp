@@ -2,7 +2,7 @@
 // When you change any file below, bump CACHE_VERSION (and APP_VERSION in js/version.js).
 // tests/precache.test.mjs checks that every app file is listed here.
 
-const CACHE_VERSION = 'setto-v0.2.0';
+const CACHE_VERSION = 'setto-v0.3.0';
 
 const ASSETS = [
   './',
@@ -20,6 +20,10 @@ const ASSETS = [
   'js/catalog.js',
   'js/chart.js',
   'js/db.js',
+  'js/i18n.js',
+  'js/i18n/de.js',
+  'js/i18n/en.js',
+  'js/i18n/sv.js',
   'js/illustrations.js',
   'js/progress.js',
   'js/router.js',

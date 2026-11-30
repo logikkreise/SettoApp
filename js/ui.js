@@ -1,5 +1,7 @@
 // Tiny DOM helpers: element builder, toast, dialogs.
 
+import { t } from './i18n.js';
+
 /**
  * h('button', { class: 'btn', onclick: fn }, 'Label')
  * Props starting with "on" become listeners; `html` sets trusted innerHTML (our own SVGs only);
@@ -64,12 +66,12 @@ export function dialog({ title, body, buttons }) {
   });
 }
 
-export async function confirmDialog(title, body, okLabel = 'OK', danger = false) {
+export async function confirmDialog(title, body, okLabel = t('common.ok'), danger = false) {
   const result = await dialog({
     title,
     body,
     buttons: [
-      { label: 'Cancel', value: 'cancel', class: 'ghost' },
+      { label: t('common.cancel'), value: 'cancel', class: 'ghost' },
       { label: okLabel, value: 'ok', class: danger ? 'danger' : 'primary' },
     ],
   });

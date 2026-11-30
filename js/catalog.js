@@ -1,6 +1,7 @@
 // Machine catalog: preset machines from data/catalog.json plus the user's custom machines.
 
 import * as store from './store.js';
+import { t, tOr, getLanguage } from './i18n.js';
 
 let catalogPromise = null;
 
@@ -17,16 +18,35 @@ export function loadCatalog() {
 export const MANUFACTURERS = { technogym: 'Technogym', gym80: 'gym80' };
 
 export function manufacturerLabel(machine) {
-  return MANUFACTURERS[machine.manufacturer] || machine.manufacturer || 'Custom';
+  return MANUFACTURERS[machine.manufacturer] || machine.manufacturer || t('machines.custom');
 }
 
 export function subtitle(machine) {
   return [manufacturerLabel(machine), machine.series].filter(Boolean).join(' · ');
 }
 
+/**
+ * A catalog machine with its description and setting names in the current language.
+ * Machine and series names are product names and stay as they are. Custom machines are the
+ * user's own text and are never translated.
+ */
+export function localizeMachine(machine) {
+  if (machine.custom) return machine;
+  return {
+    ...machine,
+    description: tOr(`desc.${machine.id}`, machine.description),
+    settings: (machine.settings || []).map((s) => ({ ...s, label: tOr(`setting.${s.id}`, s.label) })),
+  };
+}
+
+let localized = { lang: null, machines: null };
+
 export async function allMachines() {
   const [catalog, custom] = await Promise.all([loadCatalog(), store.listCustomMachines()]);
-  return [...catalog.machines, ...custom.sort((a, b) => a.name.localeCompare(b.name))];
+  if (localized.lang !== getLanguage() || localized.source !== catalog) {
+    localized = { lang: getLanguage(), source: catalog, machines: catalog.machines.map(localizeMachine) };
+  }
+  return [...localized.machines, ...custom.sort((a, b) => a.name.localeCompare(b.name))];
 }
 
 export async function getMachine(id) {
@@ -47,7 +67,9 @@ export function settingsFor(machine, profile) {
 
 export function matchesQuery(machine, query) {
   if (!query) return true;
-  const hay = [machine.name, machine.series, manufacturerLabel(machine), machine.description, ...(machine.muscles || [])]
+  const muscles = machine.muscles || [];
+  const hay = [machine.name, machine.series, manufacturerLabel(machine), machine.description,
+    ...muscles, ...muscles.map((mu) => tOr(`muscle.${mu}`, mu))]
     .join(' ')
     .toLowerCase();
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));

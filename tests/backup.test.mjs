@@ -16,7 +16,7 @@ test('export round-trips through validation, including photos', async () => {
   const backup = await buildBackup(dump());
   const json = JSON.parse(JSON.stringify(backup));
   const result = validateBackup(json);
-  assert.equal(result.ok, true, result.errors?.join());
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
   assert.deepEqual(result.counts, { workouts: 1, machines: 1, profiles: 1, photos: 1 });
   const blob = dataUrlToBlob(result.data.photos[0].dataUrl);
   assert.equal(blob.type, 'image/jpeg');

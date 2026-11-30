@@ -13,6 +13,7 @@ A slim gym log that runs as a Progressive Web App. Pick the machines you use, no
 - **Progress**: an overview with workouts, volume and time per week, your weekly streak, and a trend line for every machine you trained. Each machine has its own chart: top weight, estimated 1RM (Epley) and volume for strength machines; duration, distance, speed and level for cardio. Tap a point for the details. Weights in lb and kg are converted to your unit.
 - **Backup**: export everything as one JSON file (optionally with photos), import by merging or replacing.
 - **Offline and installable**: a service worker precaches the whole app; add it to the home screen.
+- **English, German and Swedish**: follows the browser language, or pick one in Settings. Catalog descriptions, setting names and muscles are translated too; numbers and dates follow the language.
 - kg or lb, decimal comma or dot, light and dark mode.
 
 ## Stack
@@ -29,6 +30,8 @@ js/store.js           data model and IndexedDB access
 js/backup.js          export / import / merge (pure, unit-tested)
 js/catalog.js         catalog + custom machines
 js/illustrations.js   machine drawings (placeholders for now)
+js/i18n.js            language detection, t() and locale for Intl formatting
+js/i18n/              en.js (reference), de.js, sv.js: UI strings and catalog translations
 js/progress.js        progress numbers per machine and per week (pure, unit-tested)
 js/chart.js           hand-drawn SVG line, bar and sparkline charts (no library)
 js/views/             workout, machines, history, progress, settings
@@ -45,6 +48,8 @@ npm run icons         # re-render PNG icons from icons/*.svg
 ```
 
 Service workers need `localhost` or HTTPS.
+
+**Adding text:** put every user-facing string in `js/i18n/en.js` and use `t('key')`; add the same key to `de.js` and `sv.js` (`tests/i18n.test.mjs` fails otherwise, and also checks that every catalog machine, setting and muscle is translated).
 
 **Releasing a change:** bump `CACHE_VERSION` in `sw.js` and `APP_VERSION` in `js/version.js` (a test checks they match). Add any new file to `ASSETS` in `sw.js` (a test checks this too). Users see an "Update" prompt on their next visit.
 

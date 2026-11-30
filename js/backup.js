@@ -50,16 +50,16 @@ export async function buildBackup(dump, { includePhotos = true } = {}) {
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
- * Checks an imported object. Returns { ok, errors, data, counts }.
+ * Checks an imported object. Returns { ok, errors, data, counts }; errors are { key, vars } for t().
  * `data` is normalised (missing lists become []), photos are still data URLs.
  */
 export function validateBackup(obj) {
   const errors = [];
   if (!isObj(obj) || obj.app !== BACKUP_APP) {
-    return { ok: false, errors: ['This is not a Setto backup file.'] };
+    return { ok: false, errors: [{ key: 'import.notSetto' }] };
   }
   if (typeof obj.format !== 'number' || obj.format > BACKUP_FORMAT) {
-    return { ok: false, errors: ['This backup was made by a newer version of Setto. Please update the app first.'] };
+    return { ok: false, errors: [{ key: 'import.newer' }] };
   }
   const src = isObj(obj.data) ? obj.data : {};
   const list = (name) => (Array.isArray(src[name]) ? src[name] : []);
@@ -73,12 +73,12 @@ export function validateBackup(obj) {
 
   data.workouts.forEach((w, i) => {
     if (!isObj(w) || typeof w.id !== 'string' || typeof w.startedAt !== 'string' || !Array.isArray(w.entries)) {
-      errors.push(`Workout #${i + 1} is incomplete.`);
+      errors.push({ key: 'import.badWorkout', vars: { n: i + 1 } });
       return;
     }
     w.entries.forEach((e, j) => {
       if (!isObj(e) || typeof e.id !== 'string' || typeof e.machineId !== 'string') {
-        errors.push(`Workout #${i + 1}, exercise #${j + 1} is incomplete.`);
+        errors.push({ key: 'import.badEntry', vars: { n: i + 1, m: j + 1 } });
       } else {
         e.settings = isObj(e.settings) ? e.settings : {};
         e.sets = Array.isArray(e.sets) ? e.sets : [];
@@ -86,14 +86,14 @@ export function validateBackup(obj) {
     });
   });
   data.machines.forEach((m, i) => {
-    if (!isObj(m) || typeof m.id !== 'string' || typeof m.name !== 'string') errors.push(`Custom machine #${i + 1} is incomplete.`);
+    if (!isObj(m) || typeof m.id !== 'string' || typeof m.name !== 'string') errors.push({ key: 'import.badMachine', vars: { n: i + 1 } });
   });
   data.profiles.forEach((p, i) => {
-    if (!isObj(p) || typeof p.id !== 'string') errors.push(`Machine settings #${i + 1} are incomplete.`);
+    if (!isObj(p) || typeof p.id !== 'string') errors.push({ key: 'import.badProfile', vars: { n: i + 1 } });
   });
   data.photos.forEach((p, i) => {
     if (!isObj(p) || typeof p.id !== 'string' || typeof p.dataUrl !== 'string' || !p.dataUrl.startsWith('data:image/')) {
-      errors.push(`Photo #${i + 1} is invalid.`);
+      errors.push({ key: 'import.badPhoto', vars: { n: i + 1 } });
     }
   });
 

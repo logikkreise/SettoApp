@@ -5,6 +5,7 @@ import * as store from '../store.js';
 import { illustrationSvg } from '../illustrations.js';
 import { fmtNum, fmtInputNum, parseNum } from '../util.js';
 import { isCardio } from '../catalog.js';
+import { t, tOr } from '../i18n.js';
 
 export const ICONS = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -23,7 +24,7 @@ export function icon(name, cls = 'icon') {
 /** Page header with optional back link and trailing actions. */
 export function pageHeader(title, { back, actions = [], sub } = {}) {
   return h('header', { class: 'page-header' },
-    back ? h('a', { class: 'icon-btn', href: back, 'aria-label': 'Back' }, icon('back')) : null,
+    back ? h('a', { class: 'icon-btn', href: back, 'aria-label': t('common.back') }, icon('back')) : null,
     h('div', { class: 'page-title' }, h('h1', {}, title), sub ? h('p', { class: 'muted small' }, sub) : null),
     h('div', { class: 'page-actions' }, actions),
   );
@@ -43,7 +44,7 @@ export function settingField(setting, value, onChange, { onRemove } = {}) {
   if (setting.type === 'choice') {
     input = h('select', { id, onchange: (e) => onChange(e.target.value || null) },
       h('option', { value: '' }, '–'),
-      setting.options.map((o) => h('option', { value: o, selected: value === o }, o)),
+      setting.options.map((o) => h('option', { value: o, selected: value === o }, tOr(`option.${o}`, o))),
     );
   } else if (setting.type === 'number') {
     input = h('input', {
@@ -60,7 +61,7 @@ export function settingField(setting, value, onChange, { onRemove } = {}) {
   return h('div', { class: 'field' },
     h('div', { class: 'field-head' },
       h('label', { for: id }, setting.label),
-      onRemove ? h('button', { type: 'button', class: 'link-btn', onclick: onRemove, 'aria-label': `Remove ${setting.label}` }, 'remove') : null),
+      onRemove ? h('button', { type: 'button', class: 'link-btn', onclick: onRemove, 'aria-label': t('setting.removeLabel', { name: setting.label }) }, t('setting.remove')) : null),
     h('div', { class: 'input-wrap' }, input, setting.unit ? h('span', { class: 'unit' }, setting.unit) : null),
   );
 }
@@ -102,7 +103,8 @@ export function settingsChips(entry, machine, profile) {
   for (const [k, v] of Object.entries(entry.settings || {})) {
     if (v == null || v === '') continue;
     const def = defs.find((d) => d.id === k);
-    chips.push(h('span', { class: 'chip' }, `${def?.label || k} ${v}${def?.unit ? ` ${def.unit}` : ''}`));
+    const shown = def?.type === 'choice' ? tOr(`option.${v}`, v) : v;
+    chips.push(h('span', { class: 'chip' }, `${def?.label || k} ${shown}${def?.unit ? ` ${def.unit}` : ''}`));
   }
   return chips.length ? h('div', { class: 'chips' }, chips) : null;
 }

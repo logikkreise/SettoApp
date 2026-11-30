@@ -8,6 +8,7 @@ import { renderHistory } from './views/history.js';
 import { renderSettings } from './views/settings.js';
 import { renderProgress, renderMachineProgress } from './views/progress.js';
 import { emptyState } from './views/common.js';
+import { t, getLanguage, onLanguageChange } from './i18n.js';
 
 // [pattern, view, nav tab].
 const ROUTES = [
@@ -42,11 +43,11 @@ async function render({ keepScroll = false } = {}) {
       tab = route[2];
       node = await route[1]({ ...params, query });
     } else {
-      node = emptyState('Page not found', null, h('a', { class: 'btn', href: '#/' }, 'Go to start'));
+      node = emptyState(t('app.notFound'), null, h('a', { class: 'btn', href: '#/' }, t('app.goToStart')));
     }
   } catch (err) {
     console.error(err);
-    node = emptyState('Something went wrong', String(err.message || err), h('a', { class: 'btn', href: '#/' }, 'Go to start'));
+    node = emptyState(t('app.error'), String(err.message || err), h('a', { class: 'btn', href: '#/' }, t('app.goToStart')));
   }
   if (seq !== renderSeq) return; // a newer navigation started meanwhile
   const y = window.scrollY;
@@ -60,6 +61,16 @@ async function render({ keepScroll = false } = {}) {
   }
 }
 
+// Static texts in index.html (tab bar) and the document language.
+function applyStaticTexts() {
+  document.documentElement.lang = getLanguage();
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  document.querySelector('.tabbar')?.setAttribute('aria-label', t('nav.label'));
+}
+
+applyStaticTexts();
+onLanguageChange(() => { applyStaticTexts(); render({ keepScroll: true }); });
+
 setRenderer(render);
 window.addEventListener('hashchange', () => render());
 render();
@@ -70,8 +81,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     try {
       const reg = await navigator.serviceWorker.register('sw.js');
       const offerUpdate = (worker) => {
-        toast('A new version of Setto is ready.', {
-          label: 'Update',
+        toast(t('app.updateReady'), {
+          label: t('app.update'),
           run: () => worker.postMessage({ type: 'SKIP_WAITING' }),
         });
       };

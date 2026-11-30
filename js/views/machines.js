@@ -11,15 +11,18 @@ import { uid, fmtDate } from '../util.js';
 import { pageHeader, machineThumb, settingField, entrySummary, emptyState, icon } from './common.js';
 import { addEntry, promptText } from './workout.js';
 import { progressTeaser } from './progress.js';
+import { t, tOr } from '../i18n.js';
 
 const FILTERS = [
-  { id: 'fav', label: 'Favorites', test: (m, p) => p?.favorite },
-  { id: 'all', label: 'All', test: () => true },
-  { id: 'technogym', label: 'Technogym', test: (m) => m.manufacturer === 'technogym' },
-  { id: 'gym80', label: 'gym80', test: (m) => m.manufacturer === 'gym80' },
-  { id: 'custom', label: 'My machines', test: (m) => m.custom },
-  { id: 'cardio', label: 'Cardio', test: (m) => isCardio(m) },
+  { id: 'fav', label: () => t('machines.favorites'), test: (m, p) => p?.favorite },
+  { id: 'all', label: () => t('machines.all'), test: () => true },
+  { id: 'technogym', label: () => 'Technogym', test: (m) => m.manufacturer === 'technogym' },
+  { id: 'gym80', label: () => 'gym80', test: (m) => m.manufacturer === 'gym80' },
+  { id: 'custom', label: () => t('machines.mine'), test: (m) => m.custom },
+  { id: 'cardio', label: () => t('machines.cardio'), test: (m) => isCardio(m) },
 ];
+
+const muscleName = (mu) => tOr(`muscle.${mu}`, mu);
 
 
 // ---- List ----
@@ -39,7 +42,7 @@ export async function renderMachines({ query: params }) {
 
   const groups = new Map();
   for (const m of machines) {
-    const key = m.custom ? 'My machines' : subtitle(m);
+    const key = m.custom ? t('machines.mine') : subtitle(m);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(m);
   }
@@ -50,7 +53,7 @@ export async function renderMachines({ query: params }) {
       const profile = profileMap.get(m.id);
       const star = h('button', {
         class: `icon-btn star ${profile?.favorite ? 'on' : ''}`,
-        'aria-label': profile?.favorite ? `Remove ${m.name} from favorites` : `Add ${m.name} to favorites`,
+        'aria-label': profile?.favorite ? t('machines.unfavorite', { name: m.name }) : t('machines.favorite', { name: m.name }),
         'aria-pressed': profile?.favorite ? 'true' : 'false',
         onclick: async (e) => {
           e.preventDefault();
@@ -75,7 +78,7 @@ export async function renderMachines({ query: params }) {
         await machineThumb(m, profile),
         h('div', { class: 'machine-row-body' },
           h('span', { class: 'name' }, m.name),
-          h('span', { class: 'muted small' }, (m.muscles || []).join(', ')),
+          h('span', { class: 'muted small' }, (m.muscles || []).map(muscleName).join(', ')),
         ),
         star,
       );
@@ -88,7 +91,7 @@ export async function renderMachines({ query: params }) {
     list.append(group);
   }
 
-  const empty = h('p', { class: 'muted empty-inline', hidden: true }, 'No machines match. You can add your own.');
+  const empty = h('p', { class: 'muted empty-inline', hidden: true }, t('machines.noMatch'));
 
   const applyFilter = () => {
     const f = FILTERS.find((x) => x.id === filterId());
@@ -112,20 +115,20 @@ export async function renderMachines({ query: params }) {
     FILTERS.filter((f) => f.id !== 'fav' || hasFavorites).map((f) => h('button', {
       class: 'chip-btn', 'data-id': f.id, role: 'tab',
       onclick: () => { currentFilter = f.id; applyFilter(); },
-    }, f.label)),
+    }, f.label())),
   );
 
   const search = h('input', {
-    type: 'search', placeholder: 'Search machines or muscles', value: currentQuery, 'aria-label': 'Search machines',
+    type: 'search', placeholder: t('machines.searchPlaceholder'), value: currentQuery, 'aria-label': t('machines.search'),
     oninput: (e) => { currentQuery = e.target.value; applyFilter(); },
   });
 
   applyFilter();
 
   return h('section', { class: 'view' },
-    pageHeader(pickFor ? 'Add machine' : 'Machines', {
+    pageHeader(pickFor ? t('workout.addMachine') : t('machines.title'), {
       back: pickFor ? `#/w/${pickFor}` : null,
-      actions: [h('a', { class: 'btn small', href: `#/machine-new${pickFor ? `?pick=${pickFor}` : ''}` }, icon('plus'), 'Custom')],
+      actions: [h('a', { class: 'btn small', href: `#/machine-new${pickFor ? `?pick=${pickFor}` : ''}` }, icon('plus'), t('machines.custom'))],
     }),
     h('div', { class: 'sticky-tools' }, search, chips),
     list,
@@ -137,7 +140,7 @@ export async function renderMachines({ query: params }) {
 
 export async function renderMachineDetail({ id }) {
   const machine = await getMachine(id);
-  if (!machine) return emptyState('Machine not found', null, h('a', { class: 'btn', href: '#/machines' }, 'All machines'));
+  if (!machine) return emptyState(t('machine.notFound'), null, h('a', { class: 'btn', href: '#/machines' }, t('machine.all')));
   const profile = await store.getProfile(id);
   const [history, active] = await Promise.all([store.entriesFor(id), store.getActiveWorkout()]);
 
@@ -145,7 +148,7 @@ export async function renderMachineDetail({ id }) {
 
   const fav = h('button', {
     class: `icon-btn star ${profile.favorite ? 'on' : ''}`,
-    'aria-label': 'Favorite', 'aria-pressed': String(!!profile.favorite),
+    'aria-label': t('machine.favorite'), 'aria-pressed': String(!!profile.favorite),
     onclick: async () => {
       profile.favorite = !profile.favorite;
       await store.saveProfile(profile);
@@ -164,21 +167,21 @@ export async function renderMachineDetail({ id }) {
         await saveProfile.flush();
         const blob = await store.shrinkImage(file);
         await store.setMachinePhoto(id, blob);
-        toast('Photo saved on this device');
+        toast(t('machine.photoSaved'));
         rerender();
       } catch (err) {
         console.error(err);
-        toast('Could not read that image');
+        toast(t('machine.photoError'));
       }
     },
   });
   const photoActions = h('div', { class: 'photo-actions' },
     fileInput,
-    h('button', { class: 'btn small', onclick: () => fileInput.click() }, icon('camera'), profile.photoId ? 'Change photo' : 'Add photo'),
+    h('button', { class: 'btn small', onclick: () => fileInput.click() }, icon('camera'), profile.photoId ? t('machine.changePhoto') : t('machine.addPhoto')),
     profile.photoId ? h('button', {
       class: 'btn small ghost',
       onclick: async () => { await saveProfile.flush(); await store.clearMachinePhoto(id); rerender(); },
-    }, 'Use drawing') : null,
+    }, t('machine.useDrawing')) : null,
   );
 
   // My settings
@@ -203,7 +206,7 @@ export async function renderMachineDetail({ id }) {
     pageHeader(machine.name, { back: '#/machines', sub: subtitle(machine), actions: [fav] }),
     h('div', { class: 'machine-hero' }, await machineThumb(machine, profile, 'lg'), photoActions),
     machine.description ? h('p', {}, machine.description) : null,
-    machine.muscles?.length ? h('div', { class: 'chips' }, machine.muscles.map((mu) => h('span', { class: 'chip' }, mu))) : null,
+    machine.muscles?.length ? h('div', { class: 'chips' }, machine.muscles.map((mu) => h('span', { class: 'chip' }, muscleName(mu)))) : null,
     h('button', {
       class: 'btn primary block',
       onclick: async () => {
@@ -212,60 +215,61 @@ export async function renderMachineDetail({ id }) {
         const eid = await addEntry(w.id, id);
         go(`#/w/${w.id}/e/${eid}`);
       },
-    }, active ? 'Add to current workout' : 'Start workout with this machine'),
+    }, active ? t('machine.addToWorkout') : t('machine.startWith')),
     h('section', { class: 'section' },
       h('div', { class: 'section-head' },
-        h('h2', {}, 'My settings'),
+        h('h2', {}, t('machine.mySettings')),
         h('button', {
           class: 'link-btn',
           onclick: async () => {
-            const label = await promptText('Add a setting', 'e.g. Foot plate, Pin hole, Bench angle');
+            const label = await promptText(t('setting.addTitle'), t('setting.addPlaceholder'));
             if (!label) return;
             await saveProfile.flush();
             profile.extraSettings = [...(profile.extraSettings || []), { id: `x-${uid().slice(0, 8)}`, label, type: 'position' }];
             await store.saveProfile(profile);
             rerender();
           },
-        }, '+ Add setting'),
+        }, t('setting.add')),
       ),
-      h('p', { class: 'muted small' }, 'Saved for next time. Updated automatically when you log this machine.'),
+      h('p', { class: 'muted small' }, t('machine.mySettingsHelp')),
       fields.length ? h('div', { class: 'grid-fields' }, fields) : null,
       h('div', { class: 'field' },
-        h('label', { for: 'm-note' }, 'Note'),
-        h('textarea', { id: 'm-note', rows: 2, placeholder: 'e.g. use the 3rd hole for the foot plate', oninput: (e) => { profile.note = e.target.value; saveProfile(); } }, profile.note || ''),
+        h('label', { for: 'm-note' }, t('common.note')),
+        h('textarea', { id: 'm-note', rows: 2, placeholder: t('machine.notePlaceholder'), oninput: (e) => { profile.note = e.target.value; saveProfile(); } }, profile.note || ''),
       ),
     ),
     h('section', { class: 'section' },
-      h('h2', {}, 'History'),
+      h('h2', {}, t('history.title')),
       await progressTeaser(machine, history),
-      historyList.length ? h('div', { class: 'history-list' }, historyList) : h('p', { class: 'muted small' }, 'Not logged yet.'),
+      historyList.length ? h('div', { class: 'history-list' }, historyList) : h('p', { class: 'muted small' }, t('machine.notLogged')),
     ),
     machine.custom ? h('div', { class: 'row-actions' },
       h('button', {
         class: 'btn ghost danger-text',
         onclick: async () => {
-          if (!(await confirmDialog('Delete machine?', 'Past workouts keep their entries, shown under the machine’s name.', 'Delete', true))) return;
+          if (!(await confirmDialog(t('machine.deleteTitle'), t('machine.deleteText'), t('common.delete'), true))) return;
           await store.deleteCustomMachine(id);
-          toast('Machine deleted');
+          toast(t('machine.deleted'));
           go('#/machines');
         },
-      }, 'Delete'),
-      h('a', { class: 'btn', href: `#/machine-edit/${encodeURIComponent(id)}` }, 'Edit'),
+      }, t('common.delete')),
+      h('a', { class: 'btn', href: `#/machine-edit/${encodeURIComponent(id)}` }, t('common.edit')),
     ) : null,
   );
 }
 
 // ---- Custom machine form ----
 
-const CARDIO_DEFAULT_SETTINGS = [
-  { id: 'level', label: 'Level', type: 'number' },
-  { id: 'duration', label: 'Duration', type: 'number', unit: 'min' },
-  { id: 'distance', label: 'Distance', type: 'number', unit: 'm' },
+// Labels are stored with the machine, in the language in use when it was created.
+const cardioDefaultSettings = () => [
+  { id: 'level', label: t('setting.level'), type: 'number' },
+  { id: 'duration', label: t('setting.duration'), type: 'number', unit: 'min' },
+  { id: 'distance', label: t('setting.distance'), type: 'number', unit: 'm' },
 ];
 
 export async function renderMachineForm({ id, query }) {
   const existing = id ? await getMachine(id) : null;
-  if (id && !existing?.custom) return emptyState('Only your own machines can be edited', null, h('a', { class: 'btn', href: '#/machines' }, 'Back'));
+  if (id && !existing?.custom) return emptyState(t('form.onlyOwn'), null, h('a', { class: 'btn', href: '#/machines' }, t('common.back')));
 
   const m = existing ? structuredClone(existing) : {
     id: `custom-${uid()}`, manufacturer: '', series: '', name: '', description: '',
@@ -276,9 +280,9 @@ export async function renderMachineForm({ id, query }) {
   const settingsList = h('div', { class: 'settings-editor' });
   const drawSettings = () => {
     settingsList.replaceChildren(...m.settings.map((s, i) => h('div', { class: 'setting-edit-row' },
-      h('input', { type: 'text', value: s.label, placeholder: 'Setting name, e.g. Seat height', 'aria-label': 'Setting name', oninput: (e) => { s.label = e.target.value; } }),
-      h('input', { type: 'text', value: s.unit || '', placeholder: 'Unit', class: 'unit-input', 'aria-label': 'Unit (optional)', oninput: (e) => { s.unit = e.target.value.trim(); } }),
-      h('button', { type: 'button', class: 'icon-btn small', 'aria-label': 'Remove setting', onclick: () => { m.settings.splice(i, 1); drawSettings(); } }, icon('close')),
+      h('input', { type: 'text', value: s.label, placeholder: t('form.settingNamePlaceholder'), 'aria-label': t('form.settingName'), oninput: (e) => { s.label = e.target.value; } }),
+      h('input', { type: 'text', value: s.unit || '', placeholder: t('form.unit'), class: 'unit-input', 'aria-label': t('form.unitOptional'), oninput: (e) => { s.unit = e.target.value.trim(); } }),
+      h('button', { type: 'button', class: 'icon-btn small', 'aria-label': t('form.removeSetting'), onclick: () => { m.settings.splice(i, 1); drawSettings(); } }, icon('close')),
     )));
   };
   drawSettings();
@@ -292,7 +296,7 @@ export async function renderMachineForm({ id, query }) {
     onsubmit: async (e) => {
       e.preventDefault();
       m.name = m.name.trim();
-      if (!m.name) { toast('Please give the machine a name'); return; }
+      if (!m.name) { toast(t('form.nameRequired')); return; }
       const known = Object.entries(MANUFACTURERS).find(([, label]) => label.toLowerCase() === m.manufacturer.trim().toLowerCase());
       m.manufacturer = known ? known[0] : m.manufacturer.trim();
       m.settings = m.settings
@@ -305,7 +309,7 @@ export async function renderMachineForm({ id, query }) {
         }));
       if (m.category === 'cardio') {
         m.load = 'cardio';
-        if (!m.settings.length) m.settings = structuredClone(CARDIO_DEFAULT_SETTINGS);
+        if (!m.settings.length) m.settings = cardioDefaultSettings();
       } else if (m.load === 'cardio') {
         m.load = 'stack';
       }
@@ -318,41 +322,41 @@ export async function renderMachineForm({ id, query }) {
       }
     },
   },
-    field('Name', h('input', { type: 'text', value: m.name, required: true, placeholder: 'e.g. Leg Press', oninput: (e) => { m.name = e.target.value; } })),
+    field(t('form.name'), h('input', { type: 'text', value: m.name, required: true, placeholder: t('form.namePlaceholder'), oninput: (e) => { m.name = e.target.value; } })),
     h('div', { class: 'grid-fields' },
-      field('Manufacturer', h('input', { type: 'text', list: 'manufacturers', value: MANUFACTURERS[m.manufacturer] || m.manufacturer, placeholder: 'optional', oninput: (e) => { m.manufacturer = e.target.value; } })),
-      field('Series / model', h('input', { type: 'text', value: m.series, placeholder: 'optional', oninput: (e) => { m.series = e.target.value; } })),
+      field(t('form.manufacturer'), h('input', { type: 'text', list: 'manufacturers', value: MANUFACTURERS[m.manufacturer] || m.manufacturer, placeholder: t('form.optional'), oninput: (e) => { m.manufacturer = e.target.value; } })),
+      field(t('form.series'), h('input', { type: 'text', value: m.series, placeholder: t('form.optional'), oninput: (e) => { m.series = e.target.value; } })),
     ),
     h('datalist', { id: 'manufacturers' }, Object.values(MANUFACTURERS).map((v) => h('option', { value: v }))),
-    field('Short description', h('input', { type: 'text', value: m.description, placeholder: 'optional', oninput: (e) => { m.description = e.target.value; } })),
+    field(t('form.description'), h('input', { type: 'text', value: m.description, placeholder: t('form.optional'), oninput: (e) => { m.description = e.target.value; } })),
     h('div', { class: 'grid-fields' },
-      field('Type', select(m.category, [['strength', 'Strength'], ['cardio', 'Cardio']], (v) => { m.category = v; })),
-      field('Load', select(m.load === 'cardio' ? 'stack' : m.load, [['stack', 'Weight stack'], ['plate', 'Plate-loaded'], ['bodyweight', 'Bodyweight'], ['other', 'Other']], (v) => { m.load = v; })),
+      field(t('form.type'), select(m.category, [['strength', t('form.strength')], ['cardio', t('machines.cardio')]], (v) => { m.category = v; })),
+      field(t('form.load'), select(m.load === 'cardio' ? 'stack' : m.load, [['stack', t('form.loadStack')], ['plate', t('form.loadPlate')], ['bodyweight', t('form.loadBodyweight')], ['other', t('form.loadOther')]], (v) => { m.load = v; })),
     ),
-    field('Drawing', select(m.image?.key, IMAGE_KEYS.map((k) => [k, k.replace(/-/g, ' ')]), (v) => { m.image = { type: 'illustration', key: v }; })),
+    field(t('form.drawing'), select(m.image?.key, IMAGE_KEYS.map((k) => [k, tOr(`drawing.${k}`, k.replace(/-/g, ' '))]), (v) => { m.image = { type: 'illustration', key: v }; })),
     h('fieldset', { class: 'muscles' },
-      h('legend', {}, 'Muscles'),
+      h('legend', {}, t('form.muscles')),
       MUSCLES.map((mu) => h('label', { class: 'check-chip' },
         h('input', {
           type: 'checkbox', checked: m.muscles.includes(mu),
           onchange: (e) => { m.muscles = e.target.checked ? [...m.muscles, mu] : m.muscles.filter((x) => x !== mu); },
         }),
-        h('span', {}, mu))),
+        h('span', {}, muscleName(mu)))),
     ),
     h('section', { class: 'section' },
-      h('h2', {}, 'Settings on this machine'),
-      h('p', { class: 'muted small' }, 'Things you adjust, like seat height or back pad. Add a unit (e.g. cm, °) for numeric settings. Cardio machines get level, duration and distance if you leave this empty.'),
+      h('h2', {}, t('form.settingsTitle')),
+      h('p', { class: 'muted small' }, t('form.settingsHelp')),
       settingsList,
-      h('button', { type: 'button', class: 'btn small', onclick: () => { m.settings.push({ label: '' }); drawSettings(); settingsList.querySelector('.setting-edit-row:last-child input')?.focus(); } }, icon('plus'), 'Add setting'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => { m.settings.push({ label: '' }); drawSettings(); settingsList.querySelector('.setting-edit-row:last-child input')?.focus(); } }, icon('plus'), t('form.addSetting')),
     ),
     h('div', { class: 'row-actions' },
-      h('a', { class: 'btn ghost', href: existing ? `#/machine/${encodeURIComponent(m.id)}` : (pickFor ? `#/machines?pick=${pickFor}` : '#/machines') }, 'Cancel'),
-      h('button', { class: 'btn primary', type: 'submit' }, existing ? 'Save' : (pickFor ? 'Create and log' : 'Create machine')),
+      h('a', { class: 'btn ghost', href: existing ? `#/machine/${encodeURIComponent(m.id)}` : (pickFor ? `#/machines?pick=${pickFor}` : '#/machines') }, t('common.cancel')),
+      h('button', { class: 'btn primary', type: 'submit' }, existing ? t('common.save') : (pickFor ? t('form.createAndLog') : t('form.create'))),
     ),
   );
 
   return h('section', { class: 'view' },
-    pageHeader(existing ? 'Edit machine' : 'New machine', { back: existing ? `#/machine/${encodeURIComponent(m.id)}` : (pickFor ? `#/machines?pick=${pickFor}` : '#/machines') }),
+    pageHeader(existing ? t('form.editTitle') : t('form.newTitle'), { back: existing ? `#/machine/${encodeURIComponent(m.id)}` : (pickFor ? `#/machines?pick=${pickFor}` : '#/machines') }),
     form,
   );
 }

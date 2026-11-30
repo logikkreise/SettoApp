@@ -9,14 +9,16 @@ import {
   availableMetrics, inRange, summarize, weeklyTotals, weekStreak, machinesLogged,
 } from '../progress.js';
 import { pageHeader, emptyState, machineThumb, icon } from './common.js';
+import { t } from '../i18n.js';
 
 const RANGES = [
-  { id: '1m', label: '1M', days: 31 },
-  { id: '3m', label: '3M', days: 92 },
-  { id: '6m', label: '6M', days: 183 },
-  { id: '1y', label: '1Y', days: 366 },
-  { id: 'all', label: 'All', days: 0 },
+  { id: '1m', key: 'range.1m', days: 31 },
+  { id: '3m', key: 'range.3m', days: 92 },
+  { id: '6m', key: 'range.6m', days: 183 },
+  { id: '1y', key: 'range.1y', days: 366 },
+  { id: 'all', key: 'range.all', days: 0 },
 ];
+const withLabels = (items) => items.map((x) => ({ ...x, label: t(x.key) }));
 
 // Remembered while the app is open, so going back and forth keeps the chosen view.
 const viewState = { range: 'all', metric: {}, weekly: 'workouts' };
@@ -46,9 +48,9 @@ function fmtAxis(v) {
   return fmtNum(v, 2);
 }
 
-const fmtDay = (t) => fmtDate(new Date(t).toISOString(), { day: 'numeric', month: 'short' });
-const fmtDayLong = (t) => fmtDate(new Date(t).toISOString(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const fmtMonth = (t) => fmtDate(new Date(t).toISOString(), { month: 'short', year: '2-digit' });
+const fmtDay = (ts) => fmtDate(new Date(ts).toISOString(), { day: 'numeric', month: 'short' });
+const fmtDayLong = (ts) => fmtDate(new Date(ts).toISOString(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const fmtMonth = (ts) => fmtDate(new Date(ts).toISOString(), { month: 'short', year: '2-digit' });
 
 function chipRow(items, current, onPick, label) {
   const row = h('div', { class: 'filter-chips', role: 'tablist', 'aria-label': label });
@@ -69,7 +71,7 @@ async function machineFor(id, rows) {
   const keys = new Set();
   for (const { entry } of rows) for (const k of Object.keys(entry.settings || {})) keys.add(k);
   return {
-    id, name: latest?.machineName || 'Machine', category: latest?.kind === 'cardio' ? 'cardio' : 'strength',
+    id, name: latest?.machineName || t('progress.machine'), category: latest?.kind === 'cardio' ? 'cardio' : 'strength',
     settings: [...keys].map((k) => ({ id: k, label: k, type: 'number' })), deleted: true,
   };
 }
@@ -77,9 +79,9 @@ async function machineFor(id, rows) {
 // ---- overview ----
 
 const WEEKLY = [
-  { id: 'workouts', label: 'Workouts' },
-  { id: 'volume', label: 'Volume' },
-  { id: 'minutes', label: 'Time' },
+  { id: 'workouts', key: 'progress.weeklyWorkouts' },
+  { id: 'volume', key: 'metric.volume' },
+  { id: 'minutes', key: 'progress.weeklyTime' },
 ];
 
 export async function renderProgress() {
@@ -87,9 +89,9 @@ export async function renderProgress() {
   const logged = workouts.filter((w) => w.entries?.length);
   if (!logged.length) {
     return h('section', { class: 'view' },
-      pageHeader('Progress'),
-      emptyState('Nothing to chart yet', 'Log a few workouts and your progress shows up here.',
-        h('a', { class: 'btn primary', href: '#/' }, 'Start a workout')),
+      pageHeader(t('progress.title')),
+      emptyState(t('progress.empty'), t('progress.emptyText'),
+        h('a', { class: 'btn primary', href: '#/' }, t('common.startAWorkout'))),
     );
   }
 
@@ -99,27 +101,27 @@ export async function renderProgress() {
   const streak = weekStreak(logged);
 
   const tiles = h('div', { class: 'stat-tiles' },
-    statTile('This week', String(thisWeek), thisWeek === 1 ? 'workout' : 'workouts'),
-    statTile('Weekly avg', fmtNum(avg, 1), 'last 11 weeks'),
-    statTile('Streak', String(streak), streak === 1 ? 'week' : 'weeks'),
+    statTile(t('progress.thisWeek'), String(thisWeek), t('unit.workouts', { n: thisWeek })),
+    statTile(t('progress.weeklyAvg'), fmtNum(avg, 1), t('progress.last11Weeks')),
+    statTile(t('progress.streak'), String(streak), t('unit.weeks', { n: streak })),
   );
 
   const weeklyBox = h('div', {});
   const drawWeekly = () => {
     const kind = viewState.weekly;
     const fmt = kind === 'volume' ? (v) => `${fmtNum(v, 0)} ${prefs.unit}`
-      : kind === 'minutes' ? (v) => `${fmtNum(v, 0)} min` : (v) => `${fmtNum(v, 0)} ${v === 1 ? 'workout' : 'workouts'}`;
+      : kind === 'minutes' ? (v) => `${fmtNum(v, 0)} min` : (v) => `${fmtNum(v, 0)} ${t('unit.workouts', { n: v })}`;
     const bars = weeks.map((w) => ({ t: w.t, value: w[kind] }));
     const chart = mountChart(h('div', {}), {
-      label: `${WEEKLY.find((x) => x.id === kind).label} per week, last 12 weeks`,
+      label: t('progress.weeklyChartLabel', { what: t(WEEKLY.find((x) => x.id === kind).key) }),
       draw: (width) => barChart(bars, { width, height: 160, fmtY: fmtAxis, fmtX: fmtDay, labelEvery: width < 420 ? 3 : 2 }),
-      tip: (i) => ({ title: `Week of ${fmtDay(bars[i].t)}`, value: fmt(bars[i].value) }),
+      tip: (i) => ({ title: t('progress.weekOf', { date: fmtDay(bars[i].t) }), value: fmt(bars[i].value) }),
     });
     weeklyBox.replaceChildren(...[
-      chipRow(WEEKLY, kind, (id) => { viewState.weekly = id; drawWeekly(); }, 'Weekly measure'),
+      chipRow(withLabels(WEEKLY), kind, (id) => { viewState.weekly = id; drawWeekly(); }, t('progress.weeklyMeasure')),
       chart,
-      kind === 'minutes' ? h('p', { class: 'muted small' }, 'Time from start to finish of each workout.') : null,
-      kind === 'volume' ? h('p', { class: 'muted small' }, 'Weight × reps over all strength sets.') : null,
+      kind === 'minutes' ? h('p', { class: 'muted small' }, t('progress.timeHelp')) : null,
+      kind === 'volume' ? h('p', { class: 'muted small' }, t('progress.volumeHelp')) : null,
     ].filter(Boolean));
   };
   drawWeekly();
@@ -130,7 +132,7 @@ export async function renderProgress() {
     const kind = m.kind === 'cardio' || isCardio(machine) ? 'cardio' : 'strength';
     const metrics = availableMetrics(m.rows, machine, kind, prefs.unit);
     const profile = machine.deleted ? null : await store.getProfile(m.machineId);
-    let detail = 'No numbers logged yet';
+    let detail = t('progress.noNumbersYet');
     let trend = null;
     let spark = '';
     let record = false;
@@ -141,7 +143,7 @@ export async function renderProgress() {
       detail = `${metric.label} ${fmtValue(metric, s.latest.value, prefs)}`;
       if (recent?.change) {
         trend = h('span', { class: `small trend ${recent.change > 0 ? 'up' : ''}` },
-          `${fmtValue(metric, recent.change, prefs, { sign: true })} in 3 months`);
+          t('progress.in3Months', { change: fmtValue(metric, recent.change, prefs, { sign: true }) }));
       }
       spark = sparkline(points.slice(-12).map((p) => p.value));
       record = s.isRecord;
@@ -149,7 +151,7 @@ export async function renderProgress() {
     machineRows.push(h('a', { class: 'machine-row', href: `#/progress/${encodeURIComponent(m.machineId)}` },
       await machineThumb(machine, profile),
       h('div', { class: 'machine-row-body' },
-        h('span', { class: 'name' }, machine.name, record ? h('span', { class: 'badge' }, 'Best') : null),
+        h('span', { class: 'name' }, machine.name, record ? h('span', { class: 'badge' }, t('progress.best')) : null),
         h('span', { class: 'muted small' }, detail),
         trend,
       ),
@@ -158,12 +160,12 @@ export async function renderProgress() {
   }
 
   return h('section', { class: 'view' },
-    pageHeader('Progress', { sub: `${logged.length} ${logged.length === 1 ? 'workout' : 'workouts'} logged` }),
+    pageHeader(t('progress.title'), { sub: t('progress.loggedCount', { n: logged.length }) }),
     tiles,
-    h('section', { class: 'card section' }, h('h2', {}, 'Per week'), weeklyBox),
+    h('section', { class: 'card section' }, h('h2', {}, t('progress.perWeek')), weeklyBox),
     h('section', { class: 'section' },
-      h('h2', {}, 'Machines'),
-      h('p', { class: 'muted small' }, 'Most recently trained first. Tap one for its chart.'),
+      h('h2', {}, t('machines.title')),
+      h('p', { class: 'muted small' }, t('progress.machinesHelp')),
       h('div', { class: 'machine-group' }, machineRows),
     ),
   );
@@ -186,12 +188,12 @@ export async function renderMachineProgress({ id }) {
   const metrics = availableMetrics(rows, machine, kind, prefs.unit);
   const header = pageHeader(machine.name, {
     back: '#/progress',
-    sub: machine.deleted ? 'Deleted machine' : subtitle(machine),
-    actions: machine.deleted ? [] : [h('a', { class: 'btn small', href: `#/machine/${encodeURIComponent(id)}` }, 'Machine')],
+    sub: machine.deleted ? t('progress.deletedMachine') : subtitle(machine),
+    actions: machine.deleted ? [] : [h('a', { class: 'btn small', href: `#/machine/${encodeURIComponent(id)}` }, t('progress.machine'))],
   });
   if (!metrics.length) {
     return h('section', { class: 'view' }, header,
-      emptyState('No numbers yet', rows.length ? 'The logged entries have no weights or values to chart.' : 'Log this machine in a workout to see its progress.'));
+      emptyState(t('progress.noNumbers'), rows.length ? t('progress.noNumbersText') : t('progress.notLoggedText')));
   }
 
   const body = h('div', { class: 'stack-lg' });
@@ -205,13 +207,13 @@ export async function renderMachineProgress({ id }) {
 
     const controls = h('div', { class: 'stack' },
       metrics.length > 1 ? chipRow(metrics.map((m) => ({ id: m.metric.id, label: m.metric.label })), metric.id,
-        (mid) => { viewState.metric[kind] = mid; draw(); }, 'Measure') : null,
-      chipRow(RANGES, range.id, (rid) => { viewState.range = rid; draw(); }, 'Time range'),
+        (mid) => { viewState.metric[kind] = mid; draw(); }, t('progress.measure')) : null,
+      chipRow(withLabels(RANGES), range.id, (rid) => { viewState.range = rid; draw(); }, t('progress.timeRange')),
     );
 
     if (!s) {
       body.replaceChildren(controls, h('p', { class: 'muted empty-inline' },
-        `No ${metric.label.toLowerCase()} logged in this time range. Last: ${fmtValue(metric, all.latest.value, prefs)} on ${fmtDayLong(all.latest.t)}.`));
+        t('progress.noneInRange', { metric: metric.label, value: fmtValue(metric, all.latest.value, prefs), date: fmtDayLong(all.latest.t) })));
       return;
     }
 
@@ -220,10 +222,10 @@ export async function renderMachineProgress({ id }) {
     const tipNote = (i) => {
       if (i === 0) return null;
       const d = points[i].value - points[i - 1].value;
-      return d ? `${fmtValue(metric, d, prefs, { sign: true })} vs. before` : 'Same as before';
+      return d ? t('progress.vsBefore', { change: fmtValue(metric, d, prefs, { sign: true }) }) : t('progress.sameAsBefore');
     };
     const chart = mountChart(h('div', {}), {
-      label: `${metric.label} over time for ${machine.name}. ${points.length} sessions, latest ${fmtValue(metric, s.latest.value, prefs)}.`,
+      label: t('progress.chartLabel', { metric: metric.label, name: machine.name, n: points.length, value: fmtValue(metric, s.latest.value, prefs) }),
       draw: (width) => lineChart(points, { width, height: 210, fmtY: fmtAxis, fmtX, zero: metric.id === 'volume' || metric.id === 'reps' }),
       tip: (i) => ({ title: fmtDayLong(points[i].t), value: fmtValue(metric, points[i].value, prefs), note: tipNote(i) }),
     });
@@ -232,21 +234,21 @@ export async function renderMachineProgress({ id }) {
       ? h('p', { class: `trend ${s.change > 0 ? 'up' : s.change < 0 ? 'down' : ''}` },
         `${fmtValue(metric, s.change, prefs, { sign: true })}`,
         s.changePct != null && Math.abs(s.changePct) >= 0.005 ? ` (${s.changePct > 0 ? '+' : ''}${fmtNum(s.changePct * 100, 0)} %)` : '',
-        h('span', { class: 'muted' }, ` since ${fmtDay(s.first.t)}`))
-      : h('p', { class: 'muted small' }, 'One session so far. Log it again to see a trend.');
+        h('span', { class: 'muted' }, ` ${t('progress.since', { date: fmtDay(s.first.t) })}`))
+      : h('p', { class: 'muted small' }, t('progress.oneSession'));
 
     const headline = h('div', { class: 'headline' },
-      h('span', { class: 'muted small' }, `${metric.label}, latest`),
+      h('span', { class: 'muted small' }, t('progress.latest', { metric: metric.label })),
       h('div', { class: 'headline-row' },
         h('strong', { class: 'big-num' }, fmtValue(metric, s.latest.value, prefs)),
-        all.isRecord && all.latest === s.latest ? h('span', { class: 'badge' }, 'New best') : null),
+        all.isRecord && all.latest === s.latest ? h('span', { class: 'badge' }, t('progress.newBest')) : null),
       change,
     );
 
     const list = [...points].reverse().map((p) => h('a', { class: 'history-row', href: `#/w/${p.workoutId}/e/${p.entryId}` },
       h('span', { class: 'muted small' }, fmtDate(new Date(p.t).toISOString(), { day: 'numeric', month: 'short', year: '2-digit' })),
       h('span', { class: 'grow' }, fmtValue(metric, p.value, prefs)),
-      p === all.best ? h('span', { class: 'badge' }, 'Best') : null,
+      p === all.best ? h('span', { class: 'badge' }, t('progress.best')) : null,
     ));
 
     body.replaceChildren(...[
@@ -254,12 +256,12 @@ export async function renderMachineProgress({ id }) {
       h('section', { class: 'card section' }, headline, chart,
         metric.help ? h('p', { class: 'muted small' }, metric.help) : null),
       h('div', { class: 'stat-tiles' },
-        statTile('Best', fmtValue(metric, all.best.value, prefs), fmtDay(all.best.t)),
-        statTile('Sessions', String(s.count), range.days ? `last ${range.label}` : 'in total'),
-        statTile('First', fmtValue(metric, all.first.value, prefs), fmtDay(all.first.t)),
+        statTile(t('progress.best'), fmtValue(metric, all.best.value, prefs), fmtDay(all.best.t)),
+        statTile(t('progress.sessions'), String(s.count), range.days ? t(`progress.last.${range.id}`) : t('progress.inTotal')),
+        statTile(t('progress.first'), fmtValue(metric, all.first.value, prefs), fmtDay(all.first.t)),
       ),
       h('section', { class: 'section' },
-        h('h2', {}, 'Sessions'),
+        h('h2', {}, t('progress.sessions')),
         h('div', { class: 'history-list' }, list),
       ),
     ].filter(Boolean));
@@ -282,7 +284,7 @@ export async function progressTeaser(machine, rows) {
     h('div', { class: 'grow' },
       h('span', { class: 'muted small' }, metric.label),
       h('strong', {}, fmtValue(metric, s.latest.value, prefs)),
-      s.change != null ? h('span', { class: 'muted small' }, `${fmtValue(metric, s.change, prefs, { sign: true })} since ${fmtDay(s.first.t)}`) : null,
+      s.change != null ? h('span', { class: 'muted small' }, `${fmtValue(metric, s.change, prefs, { sign: true })} ${t('progress.since', { date: fmtDay(s.first.t) })}`) : null,
     ),
     h('span', { class: 'spark-wrap', html: sparkline(points.slice(-12).map((p) => p.value), { width: 96, height: 36 }) }),
     icon('chevron', 'icon chevron'),

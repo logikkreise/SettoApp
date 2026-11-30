@@ -2,6 +2,7 @@
 // (tests/progress.test.mjs); the views in views/progress.js only format and draw them.
 
 import { isoDay } from './util.js';
+import { t } from './i18n.js';
 
 const LB_PER_KG = 2.20462262;
 const DAY = 86400000;
@@ -21,32 +22,29 @@ export function e1rm(weight, reps) {
   return reps === 1 ? weight : weight * (1 + reps / 30);
 }
 
-const STRENGTH_METRICS = [
-  { id: 'weight', label: 'Top weight', short: 'Top weight', weight: true, agg: 'max',
-    help: 'Heaviest set of the day.' },
-  { id: 'e1rm', label: 'Est. 1RM', short: 'Est. 1RM', weight: true, agg: 'max',
-    help: 'Estimated one-rep max from your best set (Epley formula, sets up to 12 reps).' },
-  { id: 'volume', label: 'Volume', short: 'Volume', weight: true, agg: 'sum',
-    help: 'Weight × reps, added up over all sets of the day.' },
-  { id: 'reps', label: 'Reps', short: 'Reps', unit: 'reps', agg: 'sum',
-    help: 'All reps of the day.' },
+// Built on each call so labels follow the current language.
+const strengthMetrics = () => [
+  { id: 'weight', label: t('metric.weight'), weight: true, agg: 'max', help: t('metric.weightHelp') },
+  { id: 'e1rm', label: t('metric.e1rm'), weight: true, agg: 'max', help: t('metric.e1rmHelp') },
+  { id: 'volume', label: t('metric.volume'), weight: true, agg: 'sum', help: t('metric.volumeHelp') },
+  { id: 'reps', label: t('metric.reps'), unit: t('unit.reps'), agg: 'sum', help: t('metric.repsHelp') },
 ];
 
 /** Metrics a machine can be charted by: strength metrics, or its numeric cardio values. */
 export function metricsFor(machine, kind) {
-  if (kind !== 'cardio') return STRENGTH_METRICS;
+  if (kind !== 'cardio') return strengthMetrics();
   const defs = (machine?.settings || []).filter((s) => s.type === 'number');
   const byId = Object.fromEntries(defs.map((s) => [s.id, s]));
   const out = [];
-  if (byId.duration) out.push({ id: 'duration', label: 'Duration', unit: byId.duration.unit || 'min', agg: 'sum' });
+  if (byId.duration) out.push({ id: 'duration', label: t('setting.duration'), unit: byId.duration.unit || 'min', agg: 'sum' });
   if (byId.distance) {
     const km = byId.distance.unit === 'm';
-    out.push({ id: 'distance', label: 'Distance', unit: km ? 'km' : (byId.distance.unit || ''), scale: km ? 0.001 : 1, agg: 'sum' });
+    out.push({ id: 'distance', label: t('setting.distance'), unit: km ? 'km' : (byId.distance.unit || ''), scale: km ? 0.001 : 1, agg: 'sum' });
   }
-  if (byId.speed) out.push({ id: 'speed', label: 'Speed', unit: byId.speed.unit || 'km/h', agg: 'max' });
+  if (byId.speed) out.push({ id: 'speed', label: t('setting.speed'), unit: byId.speed.unit || 'km/h', agg: 'max' });
   else if (byId.duration && byId.distance && byId.distance.unit === 'm' && (byId.duration.unit || 'min') === 'min') {
-    out.push({ id: 'speed', label: 'Avg speed', unit: 'km/h', derived: true, agg: 'max',
-      help: 'Distance divided by duration.' });
+    out.push({ id: 'speed', label: t('metric.avgSpeed'), unit: 'km/h', derived: true, agg: 'max',
+      help: t('metric.avgSpeedHelp') });
   }
   for (const s of defs) {
     if (!['duration', 'distance', 'speed'].includes(s.id)) out.push({ id: s.id, label: s.label, unit: s.unit || '', agg: 'max' });
