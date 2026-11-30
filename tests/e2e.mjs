@@ -145,12 +145,12 @@ try {
   await p2.getByText('Hammer Row').waitFor();
   await ctx2.close();
 
-  step('move a workout to yesterday and log one for two days ago');
+  step('move a workout to yesterday and log one for two days ago without times');
   const dayOffset = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE'); };
   await page.getByRole('navigation').getByRole('link', { name: 'Training' }).click();
   await page.getByRole('button', { name: 'Datum ändern' }).click();
   await page.getByLabel('Datum').fill(dayOffset(1));
-  await page.getByLabel('Von').fill('18:00');
+  await page.getByLabel('Von (optional)').fill('18:00');
   await page.getByLabel('Bis (optional)').fill('19:10');
   await shot('10a-change-date');
   await page.getByRole('button', { name: 'Speichern' }).click();
@@ -158,8 +158,6 @@ try {
   await page.getByRole('navigation').getByRole('link', { name: 'Training' }).click();
   await page.getByRole('button', { name: 'Vergangenes Training eintragen' }).click();
   await page.getByLabel('Datum').fill(dayOffset(2));
-  await page.getByLabel('Von').fill('07:00');
-  await page.getByLabel('Bis', { exact: true }).fill('08:00');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.getByRole('tab', { name: 'Alle' }).click();
   await page.getByPlaceholder('Geräte oder Muskeln suchen').fill('leg press');
@@ -169,7 +167,26 @@ try {
   await page.getByText('3 Trainings').waitFor();
   const rows = page.locator('.workout-row');
   assert.match(await rows.nth(1).innerText(), /18:00/);
-  assert.match(await rows.nth(2).innerText(), /Leg Press/);
+  const untimed = await rows.nth(2).innerText();
+  assert.match(untimed, /Leg Press/);
+  assert.doesNotMatch(untimed, /\d:\d\d|min/);
+
+  step('finish a backdated running workout without entering times');
+  await page.getByRole('navigation').getByRole('link', { name: 'Training' }).click();
+  await page.getByRole('button', { name: 'Training starten' }).click();
+  await page.getByRole('tab', { name: 'Alle' }).click();
+  await page.getByPlaceholder('Geräte oder Muskeln suchen').fill('leg press');
+  await page.locator('button.machine-row:visible', { hasText: 'Leg Press' }).first().click();
+  await page.getByRole('link', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: 'Datum ändern' }).click();
+  await page.getByLabel('Datum').fill(dayOffset(3));
+  await page.getByLabel('Von (optional)').fill('');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByRole('button', { name: 'Training beenden' }).click();
+  await page.getByText('Training gespeichert').waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Verlauf' }).click();
+  await page.getByText('4 Trainings').waitFor();
+  assert.doesNotMatch(await page.locator('.workout-row').nth(3).innerText(), /\d:\d\d|min|läuft/i);
   await shot('10b-history-dates');
 
   step('switch language: Swedish, then English');

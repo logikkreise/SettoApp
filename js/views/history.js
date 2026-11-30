@@ -30,7 +30,7 @@ export async function renderHistory() {
       h('div', { class: 'stack' }, items.map((w) => h('a', { class: 'card link-card workout-row', href: `#/w/${w.id}` },
         h('div', {},
           h('h3', {}, fmtDate(w.startedAt, { weekday: 'long', day: 'numeric', month: 'short' }), ' ',
-            h('span', { class: 'muted small' }, fmtTime(w.startedAt)),
+            w.timeUnknown ? null : h('span', { class: 'muted small' }, fmtTime(w.startedAt)),
             !w.endedAt ? h('span', { class: 'badge' }, t('history.inProgress')) : null),
           h('p', { class: 'muted small' }, workoutStats(w)),
           w.entries.length ? h('p', { class: 'small' }, w.entries.map((e) => e.machineName).join(', ')) : null,

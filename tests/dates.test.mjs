@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { workoutTimes, fromLocalInputs, isoDay, isoTime } from '../js/util.js';
+import { workoutTimes, workoutDuration, fromLocalInputs, isoDay, isoTime } from '../js/util.js';
 
 test('workoutTimes builds local start and end on the chosen day', () => {
   const { startedAt, endedAt } = workoutTimes('2026-11-29', '18:00', '19:15');
@@ -16,8 +16,22 @@ test('an end time before the start time is after midnight', () => {
   assert.equal(isoDay(endedAt), '2026-11-30');
 });
 
-test('no end time leaves the workout running; bad dates are rejected', () => {
-  assert.equal(workoutTimes('2026-11-29', '18:00', '').endedAt, null);
+test('times are optional', () => {
+  const running = workoutTimes('2026-11-29', '18:00', '', { running: true });
+  assert.equal(running.endedAt, null);
+  const noEnd = workoutTimes('2026-11-29', '18:00', '');
+  assert.equal(noEnd.endedAt, noEnd.startedAt);
+  assert.equal(noEnd.durationUnknown, true);
+  assert.equal(noEnd.timeUnknown, false);
+  const none = workoutTimes('2026-11-29', '', '19:00');
+  assert.equal(isoDay(none.startedAt), '2026-11-29');
+  assert.equal(none.timeUnknown, true);
+  assert.equal(none.durationUnknown, true);
+  assert.equal(workoutDuration(none), null);
+  assert.equal(workoutDuration(workoutTimes('2026-11-29', '18:00', '19:15')), 75 * 60000);
+});
+
+test('bad dates are rejected', () => {
   assert.equal(workoutTimes('', '18:00', '19:00'), null);
   assert.equal(fromLocalInputs('29.11.2026', '18:00'), null);
 });

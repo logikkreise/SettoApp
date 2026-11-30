@@ -1,7 +1,7 @@
 // Progress numbers: per-machine series and overall trends. Pure functions, unit-tested
 // (tests/progress.test.mjs); the views in views/progress.js only format and draw them.
 
-import { isoDay } from './util.js';
+import { isoDay, workoutDuration } from './util.js';
 import { t } from './i18n.js';
 
 const LB_PER_KG = 2.20462262;
@@ -185,7 +185,8 @@ export function weeklyTotals(workouts, weeks, unit, now = Date.now()) {
     if (i == null) continue;
     const b = buckets[i];
     b.workouts += 1;
-    if (w.endedAt) b.minutes += Math.max(0, (new Date(w.endedAt) - new Date(w.startedAt)) / 60000);
+    const ms = workoutDuration(w);
+    if (ms != null) b.minutes += ms / 60000;
     for (const e of w.entries) {
       if (e.kind === 'cardio') continue;
       for (const s of e.sets || []) b.volume += convertWeight((s.weight || 0) * (s.reps || 0), e.unit || 'kg', unit);
