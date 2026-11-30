@@ -44,7 +44,7 @@ data/catalog.json     machine catalog
 npm start             # http://localhost:8080
 npm test              # unit tests (Node 20+)
 npm run test:e2e      # browser test with Playwright, if installed
-npm run icons         # re-render PNG icons from icons/*.svg
+npm run icons         # re-render PNG icons from icons/icon.svg + icons/icon-maskable.svg
 ```
 
 Service workers need `localhost` or HTTPS.

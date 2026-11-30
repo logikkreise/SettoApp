@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full bleed for maskable / iOS icons; the logo stays inside the 80% safe zone (r = 205). -->
   <rect width="512" height="512" fill="#101413"/>
-  <g fill="#b6f24a" transform="translate(256 256) scale(.72) translate(-256 -265)">
-    <rect x="136" y="132" width="240" height="54" rx="16"/>
-    <rect x="136" y="214" width="240" height="54" rx="16"/>
-    <rect x="136" y="296" width="240" height="54" rx="16" opacity=".45"/>
-    <rect x="136" y="378" width="240" height="20" rx="10" opacity=".25"/>
-  </g>
+  <g fill="none" stroke="#b6f24a" stroke-width="30"><circle cx="256" cy="256" r="150"/><path d="M310 196c-14-18-34-26-56-26-30 0-52 17-52 42 0 54 112 34 112 92 0 26-24 44-58 44-26 0-46-10-60-30" stroke-linecap="round"/></g>
 </svg>

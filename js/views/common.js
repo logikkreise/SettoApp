@@ -17,14 +17,18 @@ export const ICONS = {
   camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
 };
 
+// Setto logo (weight plate with an S), same drawing as icons/icon.svg. Takes the accent colour.
+export const LOGO = '<svg viewBox="91 91 330 330" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30"><circle cx="256" cy="256" r="150"/><path d="M310 196c-14-18-34-26-56-26-30 0-52 17-52 42 0 54 112 34 112 92 0 26-24 44-58 44-26 0-46-10-60-30" stroke-linecap="round"/></svg>';
+
 export function icon(name, cls = 'icon') {
   return h('span', { class: cls, html: ICONS[name] });
 }
 
-/** Page header with optional back link and trailing actions. */
-export function pageHeader(title, { back, actions = [], sub } = {}) {
+/** Page header with optional back link (or app logo) and trailing actions. */
+export function pageHeader(title, { back, actions = [], sub, logo } = {}) {
   return h('header', { class: 'page-header' },
     back ? h('a', { class: 'icon-btn', href: back, 'aria-label': t('common.back') }, icon('back')) : null,
+    logo ? h('span', { class: 'logo', html: LOGO }) : null,
     h('div', { class: 'page-title' }, h('h1', {}, title), sub ? h('p', { class: 'muted small' }, sub) : null),
     h('div', { class: 'page-actions' }, actions),
   );
