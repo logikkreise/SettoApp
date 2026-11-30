@@ -29,7 +29,7 @@ js/app.js             router and service worker registration
 js/store.js           data model and IndexedDB access
 js/backup.js          export / import / merge (pure, unit-tested)
 js/catalog.js         catalog + custom machines
-js/illustrations.js   machine drawings (placeholders for now)
+js/illustrations.js   machine drawings, one per machine type
 js/i18n.js            language detection, t() and locale for Intl formatting
 js/i18n/              en.js (reference), de.js, sv.js: UI strings and catalog translations
 js/progress.js        progress numbers per machine and per week (pure, unit-tested)
@@ -59,4 +59,4 @@ Live at https://setto.logikkreise.de, served by nginx from a git checkout. Every
 
 ## Images
 
-Technogym and gym80 product photos can't be used in a public app, so Setto uses its own simple line drawings, one per machine type (`image.key` in the catalog), and lets users add a photo of their own machine, kept on the device. Right now generic placeholders are shown; real drawings go into `DRAWINGS` in `js/illustrations.js`. Manufacturer names are used only as plain text to describe the equipment; no logos.
+Technogym and gym80 product photos can't be used in a public app, so Setto uses its own simple line drawings, one per machine type (`image.key` in the catalog), and lets users add a photo of their own machine, kept on the device. The drawings live in `DRAWINGS` in `js/illustrations.js` (64×64 SVG, stroked with `currentColor`, so they follow the theme). Manufacturer names are used only as plain text to describe the equipment; no logos.
