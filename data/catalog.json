@@ -1,0 +1,1917 @@
+{
+  "schemaVersion": 1,
+  "notes": "Draft. Names follow the manufacturers' series naming as commonly used; exact model names and position counts vary by generation, so every machine also has a free-text 'custom setting' in the app. 'position' settings store whatever the machine's scale shows (number or letter). Images are generic illustrations drawn for the app, keyed by image.key; users can attach their own photo stored locally.",
+  "settingTypes": {
+    "position": "free value matching the machine's scale (e.g. 4, C)",
+    "choice": "one of options",
+    "number": "numeric with optional unit"
+  },
+  "machines": [
+    {
+      "id": "tg-chest-press",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Chest Press",
+      "description": "Seated horizontal press for chest, front delts and triceps.",
+      "category": "strength",
+      "muscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "handle",
+          "label": "Handle position",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "chest-press"
+      }
+    },
+    {
+      "id": "tg-shoulder-press",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Shoulder Press",
+      "description": "Seated overhead press for shoulders and triceps.",
+      "category": "strength",
+      "muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "handle",
+          "label": "Handle position",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "shoulder-press"
+      }
+    },
+    {
+      "id": "tg-pectoral",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Pectoral",
+      "description": "Butterfly / pec fly with arm pads or handles.",
+      "category": "strength",
+      "muscles": [
+        "chest"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "rom",
+          "label": "Range of motion start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "pec-fly"
+      }
+    },
+    {
+      "id": "tg-delts",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Delts Machine",
+      "description": "Lateral raise for the side delts.",
+      "category": "strength",
+      "muscles": [
+        "shoulders"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "lateral-raise"
+      }
+    },
+    {
+      "id": "tg-vertical-traction",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Vertical Traction",
+      "description": "Lat pulldown with converging handles and thigh pads.",
+      "category": "strength",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "thigh",
+          "label": "Thigh pad",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "lat-pulldown"
+      }
+    },
+    {
+      "id": "tg-lat-machine",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Lat Machine",
+      "description": "Cable lat pulldown with interchangeable bar.",
+      "category": "strength",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "thigh",
+          "label": "Thigh pad",
+          "type": "position"
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "type": "choice",
+          "options": [
+            "wide",
+            "narrow",
+            "neutral",
+            "pronated",
+            "supinated"
+          ]
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "lat-pulldown"
+      }
+    },
+    {
+      "id": "tg-low-row",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Low Row",
+      "description": "Seated row with chest support.",
+      "category": "strength",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "chestpad",
+          "label": "Chest pad",
+          "type": "position"
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "type": "choice",
+          "options": [
+            "wide",
+            "narrow",
+            "neutral",
+            "pronated",
+            "supinated"
+          ]
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "seated-row"
+      }
+    },
+    {
+      "id": "tg-upper-back",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Upper Back",
+      "description": "Seated rear-delt / upper-back pull.",
+      "category": "strength",
+      "muscles": [
+        "back",
+        "shoulders"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "chestpad",
+          "label": "Chest pad",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "seated-row"
+      }
+    },
+    {
+      "id": "tg-arm-curl",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Arm Curl",
+      "description": "Seated biceps curl over a preacher pad.",
+      "category": "strength",
+      "muscles": [
+        "biceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "lever",
+          "label": "Lever / pivot alignment",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "arm-curl"
+      }
+    },
+    {
+      "id": "tg-arm-extension",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Arm Extension",
+      "description": "Seated triceps extension.",
+      "category": "strength",
+      "muscles": [
+        "triceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "lever",
+          "label": "Lever / pivot alignment",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "arm-extension"
+      }
+    },
+    {
+      "id": "tg-leg-press",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Leg Press",
+      "description": "Seated leg press with moving seat or foot plate.",
+      "category": "strength",
+      "muscles": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "footplate",
+          "label": "Foot plate / sled position",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "leg-press"
+      }
+    },
+    {
+      "id": "tg-leg-extension",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Leg Extension",
+      "description": "Seated knee extension for the quads.",
+      "category": "strength",
+      "muscles": [
+        "quads"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "shin",
+          "label": "Shin/ankle pad",
+          "type": "position"
+        },
+        {
+          "id": "rom",
+          "label": "Range of motion start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "leg-extension"
+      }
+    },
+    {
+      "id": "tg-leg-curl",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Leg Curl",
+      "description": "Seated knee flexion for the hamstrings.",
+      "category": "strength",
+      "muscles": [
+        "hamstrings"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "shin",
+          "label": "Shin/ankle pad",
+          "type": "position"
+        },
+        {
+          "id": "thigh",
+          "label": "Thigh pad",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "leg-curl"
+      }
+    },
+    {
+      "id": "tg-abductor",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Abductor",
+      "description": "Seated hip abduction (legs out).",
+      "category": "strength",
+      "muscles": [
+        "glutes"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "legwidth",
+          "label": "Leg width start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "abductor"
+      }
+    },
+    {
+      "id": "tg-adductor",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Adductor",
+      "description": "Seated hip adduction (legs in).",
+      "category": "strength",
+      "muscles": [
+        "adductors"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "legwidth",
+          "label": "Leg width start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "adductor"
+      }
+    },
+    {
+      "id": "tg-glute",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Glute",
+      "description": "Standing hip extension with a kneeling platform.",
+      "category": "strength",
+      "muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "chestpad",
+          "label": "Chest pad",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "glute"
+      }
+    },
+    {
+      "id": "tg-multi-hip",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Multi Hip",
+      "description": "Standing hip machine: flexion, extension, abduction, adduction.",
+      "category": "strength",
+      "muscles": [
+        "glutes",
+        "hip flexors",
+        "adductors"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "footplate",
+          "label": "Foot plate / sled position",
+          "type": "position"
+        },
+        {
+          "id": "lever",
+          "label": "Lever / pivot alignment",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "multi-hip"
+      }
+    },
+    {
+      "id": "tg-abdominal-crunch",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Abdominal Crunch",
+      "description": "Seated crunch with chest pad or handles.",
+      "category": "strength",
+      "muscles": [
+        "abs"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "ab-crunch"
+      }
+    },
+    {
+      "id": "tg-lower-back",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Lower Back",
+      "description": "Seated back extension.",
+      "category": "strength",
+      "muscles": [
+        "lower back"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "rom",
+          "label": "Range of motion start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "lower-back"
+      }
+    },
+    {
+      "id": "tg-rotary-torso",
+      "manufacturer": "technogym",
+      "series": "Selection 700/900",
+      "name": "Rotary Torso",
+      "description": "Seated trunk rotation for the obliques.",
+      "category": "strength",
+      "muscles": [
+        "obliques"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "rom",
+          "label": "Range of motion start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "rotary-torso"
+      }
+    },
+    {
+      "id": "tg-kinesis",
+      "manufacturer": "technogym",
+      "series": "Kinesis",
+      "name": "Kinesis Station",
+      "description": "Free cable station; log exercise per entry.",
+      "category": "strength",
+      "muscles": [
+        "full body"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "cable",
+          "label": "Cable pulley height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "cable-station"
+      }
+    },
+    {
+      "id": "tg-dual-adjustable-pulley",
+      "manufacturer": "technogym",
+      "series": "Plurima / Cable",
+      "name": "Dual Adjustable Pulley",
+      "description": "Two-tower cable machine (crossover).",
+      "category": "strength",
+      "muscles": [
+        "full body"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "cable",
+          "label": "Cable pulley height",
+          "type": "position"
+        },
+        {
+          "id": "handle",
+          "label": "Handle position",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "cable-station"
+      }
+    },
+    {
+      "id": "tg-smith",
+      "manufacturer": "technogym",
+      "series": "Pure Strength / Element+",
+      "name": "Smith Machine",
+      "description": "Guided barbell for squats, presses, rows.",
+      "category": "strength",
+      "muscles": [
+        "full body"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "smith"
+      }
+    },
+    {
+      "id": "tg-run",
+      "manufacturer": "technogym",
+      "series": "Skillrun / Excite Run",
+      "name": "Treadmill",
+      "description": "Motorised treadmill.",
+      "category": "cardio",
+      "muscles": [
+        "cardio"
+      ],
+      "load": "cardio",
+      "settings": [
+        {
+          "id": "speed",
+          "label": "Speed",
+          "type": "number",
+          "unit": "km/h"
+        },
+        {
+          "id": "incline",
+          "label": "Incline",
+          "type": "number",
+          "unit": "%"
+        },
+        {
+          "id": "duration",
+          "label": "Duration",
+          "type": "number",
+          "unit": "min"
+        },
+        {
+          "id": "distance",
+          "label": "Distance",
+          "type": "number",
+          "unit": "m"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "treadmill"
+      }
+    },
+    {
+      "id": "tg-bike",
+      "manufacturer": "technogym",
+      "series": "Excite Bike / Bike",
+      "name": "Upright Bike",
+      "description": "Upright exercise bike.",
+      "category": "cardio",
+      "muscles": [
+        "cardio"
+      ],
+      "load": "cardio",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "level",
+          "label": "Resistance level",
+          "type": "number"
+        },
+        {
+          "id": "duration",
+          "label": "Duration",
+          "type": "number",
+          "unit": "min"
+        },
+        {
+          "id": "distance",
+          "label": "Distance",
+          "type": "number",
+          "unit": "m"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "bike"
+      }
+    },
+    {
+      "id": "tg-recline",
+      "manufacturer": "technogym",
+      "series": "Excite Recline",
+      "name": "Recumbent Bike",
+      "description": "Recumbent bike with back rest.",
+      "category": "cardio",
+      "muscles": [
+        "cardio"
+      ],
+      "load": "cardio",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "level",
+          "label": "Resistance level",
+          "type": "number"
+        },
+        {
+          "id": "duration",
+          "label": "Duration",
+          "type": "number",
+          "unit": "min"
+        },
+        {
+          "id": "distance",
+          "label": "Distance",
+          "type": "number",
+          "unit": "m"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "recumbent"
+      }
+    },
+    {
+      "id": "tg-synchro",
+      "manufacturer": "technogym",
+      "series": "Excite Synchro",
+      "name": "Cross Trainer",
+      "description": "Elliptical cross trainer with moving arms.",
+      "category": "cardio",
+      "muscles": [
+        "cardio"
+      ],
+      "load": "cardio",
+      "settings": [
+        {
+          "id": "level",
+          "label": "Resistance level",
+          "type": "number"
+        },
+        {
+          "id": "duration",
+          "label": "Duration",
+          "type": "number",
+          "unit": "min"
+        },
+        {
+          "id": "distance",
+          "label": "Distance",
+          "type": "number",
+          "unit": "m"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "elliptical"
+      }
+    },
+    {
+      "id": "tg-climb",
+      "manufacturer": "technogym",
+      "series": "Excite Climb",
+      "name": "Stair Climber",
+      "description": "Stepper / climber.",
+      "category": "cardio",
+      "muscles": [
+        "cardio"
+      ],
+      "load": "cardio",
+      "settings": [
+        {
+          "id": "level",
+          "label": "Resistance level",
+          "type": "number"
+        },
+        {
+          "id": "duration",
+          "label": "Duration",
+          "type": "number",
+          "unit": "min"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "stepper"
+      }
+    },
+    {
+      "id": "tg-skillrow",
+      "manufacturer": "technogym",
+      "series": "Skillrow",
+      "name": "Rower",
+      "description": "Air/magnetic rowing machine.",
+      "category": "cardio",
+      "muscles": [
+        "cardio",
+        "back"
+      ],
+      "load": "cardio",
+      "settings": [
+        {
+          "id": "damper",
+          "label": "Resistance / damper",
+          "type": "number"
+        },
+        {
+          "id": "footplate",
+          "label": "Foot plate / sled position",
+          "type": "position"
+        },
+        {
+          "id": "duration",
+          "label": "Duration",
+          "type": "number",
+          "unit": "min"
+        },
+        {
+          "id": "distance",
+          "label": "Distance",
+          "type": "number",
+          "unit": "m"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "rower"
+      }
+    },
+    {
+      "id": "tg-skillbike",
+      "manufacturer": "technogym",
+      "series": "Skillbike",
+      "name": "Indoor Cycle",
+      "description": "Indoor cycling bike with gear shifting.",
+      "category": "cardio",
+      "muscles": [
+        "cardio"
+      ],
+      "load": "cardio",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "handle",
+          "label": "Handle position",
+          "type": "position"
+        },
+        {
+          "id": "level",
+          "label": "Resistance level",
+          "type": "number"
+        },
+        {
+          "id": "duration",
+          "label": "Duration",
+          "type": "number",
+          "unit": "min"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "bike"
+      }
+    },
+    {
+      "id": "g80-leg-press",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Leg Press",
+      "description": "Seated leg press.",
+      "category": "strength",
+      "muscles": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "footplate",
+          "label": "Foot plate / sled position",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "leg-press"
+      }
+    },
+    {
+      "id": "g80-leg-extension",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Leg Extension",
+      "description": "Seated knee extension.",
+      "category": "strength",
+      "muscles": [
+        "quads"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "shin",
+          "label": "Shin/ankle pad",
+          "type": "position"
+        },
+        {
+          "id": "rom",
+          "label": "Range of motion start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "leg-extension"
+      }
+    },
+    {
+      "id": "g80-leg-curl-seated",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Leg Curl Seated",
+      "description": "Seated hamstring curl.",
+      "category": "strength",
+      "muscles": [
+        "hamstrings"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "shin",
+          "label": "Shin/ankle pad",
+          "type": "position"
+        },
+        {
+          "id": "thigh",
+          "label": "Thigh pad",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "leg-curl"
+      }
+    },
+    {
+      "id": "g80-leg-curl-lying",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Leg Curl Lying",
+      "description": "Prone hamstring curl.",
+      "category": "strength",
+      "muscles": [
+        "hamstrings"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "shin",
+          "label": "Shin/ankle pad",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "leg-curl-lying"
+      }
+    },
+    {
+      "id": "g80-abductor",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Abductor",
+      "description": "Seated hip abduction.",
+      "category": "strength",
+      "muscles": [
+        "glutes"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "legwidth",
+          "label": "Leg width start",
+          "type": "position"
+        },
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "abductor"
+      }
+    },
+    {
+      "id": "g80-adductor",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Adductor",
+      "description": "Seated hip adduction.",
+      "category": "strength",
+      "muscles": [
+        "adductors"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "legwidth",
+          "label": "Leg width start",
+          "type": "position"
+        },
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "adductor"
+      }
+    },
+    {
+      "id": "g80-glute",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Glute Kickback",
+      "description": "Standing/kneeling hip extension.",
+      "category": "strength",
+      "muscles": [
+        "glutes"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "chestpad",
+          "label": "Chest pad",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "glute"
+      }
+    },
+    {
+      "id": "g80-calf",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Calf Raise",
+      "description": "Standing or seated calf raise.",
+      "category": "strength",
+      "muscles": [
+        "calves"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "calf"
+      }
+    },
+    {
+      "id": "g80-chest-press",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Chest Press",
+      "description": "Seated chest press.",
+      "category": "strength",
+      "muscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "handle",
+          "label": "Handle position",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "chest-press"
+      }
+    },
+    {
+      "id": "g80-butterfly",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Butterfly",
+      "description": "Seated pec fly.",
+      "category": "strength",
+      "muscles": [
+        "chest"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "rom",
+          "label": "Range of motion start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "pec-fly"
+      }
+    },
+    {
+      "id": "g80-reverse-butterfly",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Reverse Butterfly",
+      "description": "Rear-delt fly facing the pad.",
+      "category": "strength",
+      "muscles": [
+        "shoulders",
+        "back"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "rom",
+          "label": "Range of motion start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "pec-fly"
+      }
+    },
+    {
+      "id": "g80-shoulder-press",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Shoulder Press",
+      "description": "Seated overhead press.",
+      "category": "strength",
+      "muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "shoulder-press"
+      }
+    },
+    {
+      "id": "g80-lateral-raise",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Lateral Raise",
+      "description": "Seated lateral raise.",
+      "category": "strength",
+      "muscles": [
+        "shoulders"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "lateral-raise"
+      }
+    },
+    {
+      "id": "g80-lat-pulldown",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Lat Pulldown",
+      "description": "Lat pulldown with thigh pads.",
+      "category": "strength",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "thigh",
+          "label": "Thigh pad",
+          "type": "position"
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "type": "choice",
+          "options": [
+            "wide",
+            "narrow",
+            "neutral",
+            "pronated",
+            "supinated"
+          ]
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "lat-pulldown"
+      }
+    },
+    {
+      "id": "g80-seated-row",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Seated Row",
+      "description": "Chest-supported row.",
+      "category": "strength",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "chestpad",
+          "label": "Chest pad",
+          "type": "position"
+        },
+        {
+          "id": "grip",
+          "label": "Grip",
+          "type": "choice",
+          "options": [
+            "wide",
+            "narrow",
+            "neutral",
+            "pronated",
+            "supinated"
+          ]
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "seated-row"
+      }
+    },
+    {
+      "id": "g80-pullover",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Pullover",
+      "description": "Seated pullover for the lats.",
+      "category": "strength",
+      "muscles": [
+        "back"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "pullover"
+      }
+    },
+    {
+      "id": "g80-biceps-curl",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Biceps Curl",
+      "description": "Preacher-style biceps curl.",
+      "category": "strength",
+      "muscles": [
+        "biceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "arm-curl"
+      }
+    },
+    {
+      "id": "g80-triceps",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Triceps Extension",
+      "description": "Seated triceps extension.",
+      "category": "strength",
+      "muscles": [
+        "triceps"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "arm-extension"
+      }
+    },
+    {
+      "id": "g80-dip",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Seated Dip",
+      "description": "Seated dip / triceps press.",
+      "category": "strength",
+      "muscles": [
+        "triceps",
+        "chest"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "dip"
+      }
+    },
+    {
+      "id": "g80-abdominal",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Abdominal Crunch",
+      "description": "Seated crunch.",
+      "category": "strength",
+      "muscles": [
+        "abs"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "ab-crunch"
+      }
+    },
+    {
+      "id": "g80-back-extension",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Back Extension",
+      "description": "Seated back extension.",
+      "category": "strength",
+      "muscles": [
+        "lower back"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "rom",
+          "label": "Range of motion start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "lower-back"
+      }
+    },
+    {
+      "id": "g80-rotation",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Torso Rotation",
+      "description": "Seated trunk rotation.",
+      "category": "strength",
+      "muscles": [
+        "obliques"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "rom",
+          "label": "Range of motion start",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "rotary-torso"
+      }
+    },
+    {
+      "id": "g80-cable-cross",
+      "manufacturer": "gym80",
+      "series": "Sygnum",
+      "name": "Cable Cross",
+      "description": "Two-tower cable crossover.",
+      "category": "strength",
+      "muscles": [
+        "full body"
+      ],
+      "load": "stack",
+      "settings": [
+        {
+          "id": "cable",
+          "label": "Cable pulley height",
+          "type": "position"
+        },
+        {
+          "id": "handle",
+          "label": "Handle position",
+          "type": "position"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "cable-station"
+      }
+    },
+    {
+      "id": "g80pk-leg-press",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Leg Press 45°",
+      "description": "Plate-loaded sled leg press.",
+      "category": "strength",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "leg-press"
+      }
+    },
+    {
+      "id": "g80pk-hack-squat",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Hack Squat",
+      "description": "Plate-loaded hack squat.",
+      "category": "strength",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "hack-squat"
+      }
+    },
+    {
+      "id": "g80pk-pendulum-squat",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Pendulum Squat",
+      "description": "Plate-loaded pendulum squat.",
+      "category": "strength",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "hack-squat"
+      }
+    },
+    {
+      "id": "g80pk-chest-press",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Chest Press",
+      "description": "Plate-loaded converging chest press.",
+      "category": "strength",
+      "muscles": [
+        "chest",
+        "triceps"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "chest-press"
+      }
+    },
+    {
+      "id": "g80pk-incline-press",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Incline Chest Press",
+      "description": "Plate-loaded incline press.",
+      "category": "strength",
+      "muscles": [
+        "chest",
+        "shoulders"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "chest-press"
+      }
+    },
+    {
+      "id": "g80pk-shoulder-press",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Shoulder Press",
+      "description": "Plate-loaded overhead press.",
+      "category": "strength",
+      "muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "shoulder-press"
+      }
+    },
+    {
+      "id": "g80pk-lat-pulldown",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Lat Pulldown",
+      "description": "Plate-loaded pulldown, unilateral arms.",
+      "category": "strength",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "thigh",
+          "label": "Thigh pad",
+          "type": "position"
+        },
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "lat-pulldown"
+      }
+    },
+    {
+      "id": "g80pk-row",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Low Row",
+      "description": "Plate-loaded row.",
+      "category": "strength",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "seat",
+          "label": "Seat height",
+          "type": "position"
+        },
+        {
+          "id": "chestpad",
+          "label": "Chest pad",
+          "type": "position"
+        },
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "seated-row"
+      }
+    },
+    {
+      "id": "g80pk-t-bar-row",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "T-Bar Row",
+      "description": "Chest-supported T-bar row.",
+      "category": "strength",
+      "muscles": [
+        "back"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "chestpad",
+          "label": "Chest pad",
+          "type": "position"
+        },
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "seated-row"
+      }
+    },
+    {
+      "id": "g80pk-belt-squat",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Belt Squat",
+      "description": "Hip-belt squat.",
+      "category": "strength",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "hack-squat"
+      }
+    },
+    {
+      "id": "g80pk-hip-thrust",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Hip Thrust",
+      "description": "Plate-loaded hip thrust.",
+      "category": "strength",
+      "muscles": [
+        "glutes"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "back",
+          "label": "Back pad",
+          "type": "position"
+        },
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "glute"
+      }
+    },
+    {
+      "id": "g80pk-calf",
+      "manufacturer": "gym80",
+      "series": "Pure Kraft",
+      "name": "Seated Calf",
+      "description": "Seated calf raise.",
+      "category": "strength",
+      "muscles": [
+        "calves"
+      ],
+      "load": "plate",
+      "settings": [
+        {
+          "id": "thigh",
+          "label": "Thigh pad",
+          "type": "position"
+        },
+        {
+          "id": "plates",
+          "label": "Plates per side",
+          "type": "number",
+          "unit": "kg"
+        }
+      ],
+      "image": {
+        "type": "illustration",
+        "key": "calf"
+      }
+    }
+  ]
+}

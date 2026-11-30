@@ -1,0 +1,14 @@
+{
+  "name": "setto",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A slim, offline gym log PWA. No build step: the repository root is the website.",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
