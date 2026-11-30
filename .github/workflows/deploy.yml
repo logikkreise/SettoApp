@@ -1,0 +1,63 @@
+# Deploys to https://setto.logikkreise.de after every push to main, once the tests pass.
+# Server setup and the four secrets: deploy/README.md, "Automatic deploys".
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://setto.logikkreise.de
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+    steps:
+      - name: Skip if the server isn't set up yet
+        if: env.DEPLOY_HOST == ''
+        run: echo "::notice::DEPLOY_HOST secret not set, skipping deploy. See deploy/README.md."
+
+      - name: Deploy over SSH
+        if: env.DEPLOY_HOST != ''
+        env:
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Pin the server's host key under a fixed alias, so it works with an IP, a name or any port.
+          printf 'setto-server %s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
+          # The key is pinned to /usr/local/bin/setto-deploy on the server, so no command is sent.
+          ssh -T -i ~/.ssh/deploy_key -p "${DEPLOY_PORT:-22}" \
+            -o HostKeyAlias=setto-server -o StrictHostKeyChecking=yes \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            setto-deploy@"$DEPLOY_HOST"
+
+      - name: Check the site
+        if: env.DEPLOY_HOST != ''
+        run: |
+          version=$(curl -fsS https://setto.logikkreise.de/js/version.js | grep -o "APP_VERSION = '[^']*'")
+          echo "Live: $version"
+          grep -q "$version" js/version.js || { echo "::error::Live site does not serve this commit's version"; exit 1; }

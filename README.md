@@ -47,7 +47,7 @@ Service workers need `localhost` or HTTPS.
 
 ## Deployment
 
-Live at https://setto.logikkreise.de, served by nginx from a git checkout. Setup and updates: [deploy/README.md](deploy/README.md). The nginx site is in `deploy/nginx/`.
+Live at https://setto.logikkreise.de, served by nginx from a git checkout. Every push to `main` is tested and deployed by `.github/workflows/deploy.yml`. Server setup and updates: [deploy/README.md](deploy/README.md). The nginx site is in `deploy/nginx/`.
 
 ## Images
 
