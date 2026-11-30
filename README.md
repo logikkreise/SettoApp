@@ -1,0 +1,55 @@
+# Setto
+
+A slim gym log that runs as a Progressive Web App. Pick the machines you use, note how you set them up (seat height, back pad, grip…), log weight and reps or cardio sessions, and see what you did last time. Everything is stored on your device; nothing is sent to a server.
+
+## Features
+
+- **Machine catalog** with 65 Technogym and gym80 machines (`data/catalog.json`), searchable by name, series or muscle, plus favorites.
+- **Custom machines** and **custom settings** on any machine (e.g. "Foot plate").
+- **Remembers your settings** per machine and pre-fills the last weight and reps. "Copy sets" repeats last time.
+- **Strength and cardio**: sets with + / − steppers for strength; speed, level, duration and distance for cardio.
+- **Your own photo** of a machine (downscaled, stored in IndexedDB) instead of the drawing.
+- **History** of all workouts; past workouts can be edited or deleted.
+- **Backup**: export everything as one JSON file (optionally with photos), import by merging or replacing.
+- **Offline and installable**: a service worker precaches the whole app; add it to the home screen.
+- kg or lb, decimal comma or dot, light and dark mode.
+
+## Stack
+
+Plain HTML, CSS and JavaScript modules. No framework, no build step, no runtime dependencies: the repository root is the website. Data lives in IndexedDB (`js/db.js`, `js/store.js`).
+
+```
+index.html            app shell and tab bar
+sw.js                 service worker (precache list, cache-first)
+manifest.webmanifest  install metadata
+css/app.css
+js/app.js             router and service worker registration
+js/store.js           data model and IndexedDB access
+js/backup.js          export / import / merge (pure, unit-tested)
+js/catalog.js         catalog + custom machines
+js/illustrations.js   machine drawings (placeholders for now)
+js/views/             workout, machines, history, settings
+data/catalog.json     machine catalog
+```
+
+## Development
+
+```sh
+npm start             # http://localhost:8080
+npm test              # unit tests (Node 20+)
+npm run test:e2e      # browser test with Playwright, if installed
+npm run icons         # re-render PNG icons from icons/*.svg
+```
+
+Service workers need `localhost` or HTTPS.
+
+**Releasing a change:** bump `CACHE_VERSION` in `sw.js` and `APP_VERSION` in `js/version.js` (a test checks they match). Add any new file to `ASSETS` in `sw.js` (a test checks this too). Users see an "Update" prompt on their next visit.
+
+## Images
+
+Technogym and gym80 product photos can't be used in a public app, so Setto uses its own simple line drawings, one per machine type (`image.key` in the catalog), and lets users add a photo of their own machine, kept on the device. Right now generic placeholders are shown; real drawings go into `DRAWINGS` in `js/illustrations.js`. Manufacturer names are used only as plain text to describe the equipment; no logos.
+
+## Planned
+
+- Progress charts per machine (`store.entriesFor(machineId)` already returns the data).
+- Deployment on Ubuntu with nginx. Serve the repository root as static files over HTTPS; send `Cache-Control: no-cache` for `sw.js`, `index.html` and `manifest.webmanifest`.
