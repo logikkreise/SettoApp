@@ -1,23 +1,31 @@
-// Renders the PNG app icons from the SVG sources. Run: node scripts/make-icons.mjs (needs Playwright).
+// Renders the PNG app icons from the SVG sources. Run: npm run icons (needs Playwright).
 import { createRequire } from 'node:module';
+import { readFile, writeFile } from 'node:fs/promises';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { readFile } from 'node:fs/promises';
 
 const jobs = [
+  // purpose "any": rounded square on transparent (Firefox, desktop installs, Chrome fallback).
   ['icons/icon.svg', 'icons/icon-192.png', 192],
   ['icons/icon.svg', 'icons/icon-512.png', 512],
+  // purpose "maskable": full bleed, the launcher cuts its own shape (Android Chrome, Firefox).
+  ['icons/icon-maskable.svg', 'icons/icon-maskable-192.png', 192],
   ['icons/icon-maskable.svg', 'icons/icon-maskable-512.png', 512],
+  // iOS rounds the corners itself and shows transparency as black.
   ['icons/icon-maskable.svg', 'icons/apple-touch-icon.png', 180],
+  ['icons/icon.svg', 'icons/favicon-32.png', 32],
 ];
-
 const browser = await chromium.launch();
 const page = await browser.newPage();
-for (const [src, out, size] of jobs) {
+async function render(src, size) {
   const svg = await readFile(src, 'utf8');
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(`<style>html,body{margin:0;background:transparent}svg{width:${size}px;height:${size}px;display:block}</style>${svg}`);
-  await page.screenshot({ path: out, omitBackground: true });
+  return page.screenshot({ omitBackground: true });
+}
+for (const [src, out, size] of jobs) {
+  await writeFile(out, await render(src, size));
   console.log('wrote', out);
 }
+
 await browser.close();

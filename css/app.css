@@ -77,6 +77,8 @@ a { color: inherit; text-decoration: none; }
   display: flex; align-items: center; gap: 8px;
   min-height: 56px; padding-top: 4px;
 }
+.page-header .logo { display: inline-flex; width: 32px; height: 32px; flex: none; color: var(--accent); margin-right: 2px; }
+.page-header .logo svg { width: 100%; height: 100%; }
 .page-title { flex: 1; min-width: 0; }
 .page-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .page-actions { display: flex; gap: 8px; align-items: center; }

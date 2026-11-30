@@ -2,7 +2,7 @@
 // When you change any file below, bump CACHE_VERSION (and APP_VERSION in js/version.js).
 // tests/precache.test.mjs checks that every app file is listed here.
 
-const CACHE_VERSION = 'setto-v0.4.0';
+const CACHE_VERSION = 'setto-v0.5.0';
 
 const ASSETS = [
   './',
@@ -13,7 +13,9 @@ const ASSETS = [
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon-maskable-192.png',
   'icons/icon-maskable-512.png',
+  'icons/favicon-32.png',
   'icons/apple-touch-icon.png',
   'js/app.js',
   'js/backup.js',
