@@ -171,6 +171,7 @@ Test certificate renewal any time with `sudo certbot renew --dry-run`.
 - Serves only the app's files (`index.html`, `sw.js`, `manifest.webmanifest`, `css/`, `js/`, `data/`, `icons/`). Everything else in the checkout, such as `.git`, `tests/`, `scripts/`, `deploy/` and `package.json`, returns 404.
 - `sw.js` is never cached (`no-store`), so browsers always find a new version. HTML, JS, CSS, JSON and the manifest are revalidated on every load (cheap 304 responses). Icons are cached for a week. Offline use comes from the service worker, not the HTTP cache.
 - Sends `.webmanifest` as `application/manifest+json`, which nginx's built-in types lack.
+- Answers `/apple-touch-icon.png` and its iOS variants (`-precomposed`, `-180x180`) with `icons/setto-apple-touch-180.png`, so iOS never falls back to a grey letter icon.
 - No fallback to `index.html` for unknown paths: the app uses `#/…` routes, so every page is `/`, and a missing file shows up as a real 404.
 - Security headers: HSTS (this host only, not other `logikkreise.de` subdomains), a Content-Security-Policy that allows only this origin plus `blob:`/`data:` images for machine photos, no framing, no referrer. Gzip for text files.
 
