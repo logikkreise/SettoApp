@@ -12,7 +12,7 @@
 //   photo    { id, machineId, blob, createdAt }
 
 import * as db from './db.js';
-import { uid } from './util.js';
+import { uid, copyEntries } from './util.js';
 
 export const DEFAULT_PREFS = { unit: 'kg', stepKg: 2.5, stepLb: 5 };
 
@@ -65,6 +65,21 @@ export async function startWorkout() {
 /** A workout that already happened (e.g. yesterday). It is created finished, so it never blocks "Start workout". */
 export function createPastWorkout(times) {
   return saveWorkout(setTimes({ id: uid(), note: '', entries: [] }, times));
+}
+
+/**
+ * Copies the machines, settings and sets of `source` into another workout.
+ * With `times` (from util.workoutTimes()) it becomes a finished workout on that date. Without, the
+ * entries go into the running workout, or a new one is started now. Resolves the target workout.
+ */
+export async function copyWorkout(source, times = null) {
+  const remembered = {};
+  for (const e of source.entries) remembered[e.machineId] ||= (await getProfile(e.machineId)).settings;
+  const entries = copyEntries(source.entries, remembered);
+  if (times) return saveWorkout(setTimes({ id: uid(), note: '', entries }, times));
+  const target = await startWorkout();
+  target.entries.push(...entries);
+  return saveWorkout(target);
 }
 
 /** Applies the result of util.workoutTimes() to a workout; the flags are only stored when true. */

@@ -43,6 +43,7 @@ export default {
   'today.intro': 'Notiere Geräte, Einstellungen und Gewichte. Alles bleibt auf diesem Gerät.',
   'today.logPast': 'Vergangenes Training eintragen',
   'today.pastTitle': 'Wann hast du trainiert?',
+  'today.repeatLast': 'Letztes Training wiederholen',
 
   'workout.title': 'Training',
   'workout.volume': '{value} Volumen',
@@ -73,6 +74,14 @@ export default {
   'workout.fromOptional': 'Von (optional)',
   'workout.dateInvalid': 'Bitte wähle ein Datum.',
   'workout.dateFuture': 'Das Training kann nicht in der Zukunft beginnen.',
+  'workout.copy': 'Kopieren',
+  'workout.copyTitle': 'Training kopieren',
+  'workout.copyText': 'Geräte, Einstellungen und Sätze werden in ein neues Training übernommen.',
+  'workout.copyTextRunning': 'Geräte, Einstellungen und Sätze kommen ins laufende Training oder werden an einem anderen Tag eingetragen.',
+  'workout.copyNow': 'Jetzt starten',
+  'workout.copyAddToRunning': 'Zum laufenden Training',
+  'workout.copyOtherDay': 'Anderer Tag',
+  'workout.copied': 'Training kopiert',
 
   'entry.notFound': 'Übung nicht gefunden',
   'entry.setWeight': 'Satz {n} Gewicht',

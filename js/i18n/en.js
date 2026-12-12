@@ -47,6 +47,7 @@ export default {
   'today.intro': 'Log machines, settings and weights. Everything stays on this device.',
   'today.logPast': 'Log a past workout',
   'today.pastTitle': 'When did you train?',
+  'today.repeatLast': 'Repeat last workout',
 
   'workout.title': 'Workout',
   'workout.volume': '{value} volume',
@@ -77,6 +78,14 @@ export default {
   'workout.fromOptional': 'From (optional)',
   'workout.dateInvalid': 'Please pick a date.',
   'workout.dateFuture': 'The workout cannot start in the future.',
+  'workout.copy': 'Copy',
+  'workout.copyTitle': 'Copy workout',
+  'workout.copyText': 'Machines, settings and sets are copied into a new workout.',
+  'workout.copyTextRunning': 'Machines, settings and sets are added to your running workout, or logged on another day.',
+  'workout.copyNow': 'Start now',
+  'workout.copyAddToRunning': 'Add to running workout',
+  'workout.copyOtherDay': 'Other day',
+  'workout.copied': 'Workout copied',
 
   'entry.notFound': 'Exercise not found',
   'entry.setWeight': 'Set {n} weight',

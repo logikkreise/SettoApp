@@ -36,6 +36,15 @@ export async function renderToday() {
     },
   }, t('today.logPast'));
 
+  const repeatBtn = last?.entries.length ? h('button', {
+    class: 'link-btn',
+    onclick: async () => {
+      const w = await store.copyWorkout(last);
+      toast(t('workout.copied'));
+      go(`#/w/${w.id}`);
+    },
+  }, t('today.repeatLast')) : null;
+
   let lastCard = null;
   if (last) {
     lastCard = h('a', { class: 'card link-card', href: `#/w/${last.id}` },
@@ -51,6 +60,7 @@ export async function renderToday() {
       h('p', { class: 'muted' }, last ? t('today.ready') : t('today.intro')),
       startBtn,
       pastBtn,
+      repeatBtn,
     ),
     lastCard,
   );
@@ -117,6 +127,7 @@ export async function renderWorkout({ id }) {
       },
     }, t('workout.finish')));
   } else {
+    if (w.entries.length) actions.push(h('button', { class: 'btn', onclick: () => copyWorkoutDialog(w) }, icon('copy'), t('workout.copy')));
     actions.push(h('button', {
       class: 'btn ghost danger-text',
       onclick: async () => {
@@ -160,6 +171,30 @@ export async function renderWorkout({ id }) {
     ),
     h('div', { class: 'row-actions' }, actions),
   );
+}
+
+// ---- Copying a workout ----
+
+/** Asks where the copy goes: started now (or added to the running workout), or logged on another day. */
+async function copyWorkoutDialog(w) {
+  const running = await store.getActiveWorkout();
+  const choice = await dialog({
+    title: t('workout.copyTitle'),
+    body: running ? t('workout.copyTextRunning') : t('workout.copyText'),
+    buttons: [
+      { label: t('common.cancel'), value: 'cancel', class: 'ghost' },
+      { label: t('workout.copyOtherDay'), value: 'past' },
+      { label: running ? t('workout.copyAddToRunning') : t('workout.copyNow'), value: 'now', class: 'primary' },
+    ],
+  });
+  let times = null;
+  if (choice === 'past') {
+    times = await askWorkoutTimes(t('today.pastTitle'), { startedAt: new Date().toISOString(), timeUnknown: true, durationUnknown: true });
+    if (!times) return;
+  } else if (choice !== 'now') return;
+  const copy = await store.copyWorkout(w, times);
+  toast(t('workout.copied'));
+  go(`#/w/${copy.id}`);
 }
 
 // ---- Date and time of a workout ----
