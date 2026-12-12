@@ -189,6 +189,28 @@ try {
   assert.doesNotMatch(await page.locator('.workout-row').nth(3).innerText(), /\d:\d\d|min|läuft/i);
   await shot('10b-history-dates');
 
+  step('copy a workout to another day and repeat the last one');
+  await page.locator('.workout-row').nth(1).click();
+  await page.getByRole('button', { name: 'Kopieren' }).click();
+  await shot('10c-copy-dialog');
+  await page.getByRole('button', { name: 'Anderer Tag' }).click();
+  await page.getByLabel('Datum').fill(dayOffset(4));
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByText('Training kopiert').waitFor();
+  await page.getByText('1 × 10 @ 42,5 kg').waitFor();
+  await page.getByText('Foot plate 2').waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Verlauf' }).click();
+  await page.getByText('5 Trainings').waitFor();
+  assert.match(await page.locator('.workout-row').nth(4).innerText(), /Chest Press/);
+  await page.getByRole('navigation').getByRole('link', { name: 'Training' }).click();
+  await page.getByRole('button', { name: 'Letztes Training wiederholen' }).click();
+  await page.getByRole('button', { name: 'Training beenden' }).waitFor();
+  await page.locator('.entry-card').first().waitFor();
+  await page.getByRole('button', { name: 'Training beenden' }).click();
+  await page.getByText('Training gespeichert').waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Verlauf' }).click();
+  await page.getByText('6 Trainings').waitFor();
+
   step('switch language: Swedish, then English');
   await page.getByRole('navigation').getByRole('link', { name: 'Einstellungen' }).click();
   await page.getByLabel('App-Sprache').selectOption('sv');

@@ -43,6 +43,7 @@ export default {
   'today.intro': 'Logga maskiner, inställningar och vikter. Allt stannar på den här enheten.',
   'today.logPast': 'Logga ett tidigare pass',
   'today.pastTitle': 'När tränade du?',
+  'today.repeatLast': 'Upprepa senaste passet',
 
   'workout.title': 'Pass',
   'workout.volume': '{value} volym',
@@ -73,6 +74,14 @@ export default {
   'workout.fromOptional': 'Från (valfritt)',
   'workout.dateInvalid': 'Välj ett datum.',
   'workout.dateFuture': 'Passet kan inte börja i framtiden.',
+  'workout.copy': 'Kopiera',
+  'workout.copyTitle': 'Kopiera pass',
+  'workout.copyText': 'Maskiner, inställningar och set kopieras till ett nytt pass.',
+  'workout.copyTextRunning': 'Maskiner, inställningar och set läggs till i det pågående passet eller loggas en annan dag.',
+  'workout.copyNow': 'Starta nu',
+  'workout.copyAddToRunning': 'Lägg till i pågående pass',
+  'workout.copyOtherDay': 'Annan dag',
+  'workout.copied': 'Passet kopierat',
 
   'entry.notFound': 'Övningen hittades inte',
   'entry.setWeight': 'Set {n} vikt',

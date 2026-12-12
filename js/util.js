@@ -96,3 +96,21 @@ export function workoutDuration(w) {
   if (!w.endedAt || w.timeUnknown || w.durationUnknown) return null;
   return Math.max(0, new Date(w.endedAt) - new Date(w.startedAt));
 }
+
+/**
+ * Copies a workout's entries for a new workout: fresh ids, same machines, settings and sets.
+ * Notes stay behind. `rememberedSettings` (machineId → settings) are the user's current machine
+ * settings and win over the old ones, like when a machine is added by hand.
+ */
+export function copyEntries(entries = [], rememberedSettings = {}) {
+  return entries.map((e) => ({
+    id: uid(),
+    machineId: e.machineId,
+    machineName: e.machineName,
+    kind: e.kind,
+    unit: e.unit,
+    settings: { ...(e.settings || {}), ...(rememberedSettings[e.machineId] || {}) },
+    sets: (e.sets || []).map((s) => ({ weight: s.weight ?? null, reps: s.reps ?? null })),
+    note: '',
+  }));
+}
