@@ -102,6 +102,8 @@ export default {
   'entry.switchUnit': 'Switch unit for this exercise',
   'entry.unit': 'Unit: {unit}',
   'entry.addSet': 'Add set',
+  'entry.gain': '▲ +{value} vs. last time',
+  'entry.removeMachine': 'Remove machine',
   'entry.lastTime': 'Last time',
   'entry.copySets': 'Copy sets',
   'entry.machineDetails': 'Machine details',

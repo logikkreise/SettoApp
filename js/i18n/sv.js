@@ -98,6 +98,8 @@ export default {
   'entry.switchUnit': 'Byt enhet för den här övningen',
   'entry.unit': 'Enhet: {unit}',
   'entry.addSet': 'Lägg till set',
+  'entry.gain': '▲ +{value} mot förra gången',
+  'entry.removeMachine': 'Ta bort maskin',
   'entry.lastTime': 'Förra gången',
   'entry.copySets': 'Kopiera set',
   'entry.machineDetails': 'Maskindetaljer',

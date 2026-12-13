@@ -98,6 +98,8 @@ export default {
   'entry.switchUnit': 'Einheit für diese Übung wechseln',
   'entry.unit': 'Einheit: {unit}',
   'entry.addSet': 'Satz hinzufügen',
+  'entry.gain': '▲ +{value} zum letzten Mal',
+  'entry.removeMachine': 'Gerät entfernen',
   'entry.lastTime': 'Letztes Mal',
   'entry.copySets': 'Sätze übernehmen',
   'entry.machineDetails': 'Gerätedetails',

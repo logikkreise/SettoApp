@@ -75,6 +75,11 @@ try {
   assert.equal(await page.getByLabel('Sitzhöhe').inputValue(), '4');
   assert.equal(await page.getByLabel('Satz 1 Gewicht', { exact: true }).inputValue(), '42,5');
   await page.getByText('Letztes Mal').waitFor();
+  await page.getByRole('button', { name: 'Satz 1 Gewicht erhöhen' }).click();
+  await page.locator('.gain-hint', { hasText: '+2,5 kg' }).waitFor();
+  await shot('03b-entry-last');
+  await page.getByRole('button', { name: 'Satz 1 Gewicht verringern' }).click();
+  await page.locator('.gain-hint:empty').waitFor({ state: 'attached' });
 
   step('custom setting on a machine');
   await page.getByRole('button', { name: '+ Einstellung' }).click();
