@@ -45,7 +45,9 @@ try {
   assert.equal(await page.getByLabel('Satz 2 Wiederholungen', { exact: true }).inputValue(), '9');
   await shot('03-entry');
   await page.getByRole('link', { name: 'Fertig' }).click();
-  await page.getByText('42,5×10 · 42,5×9 kg').waitFor();
+  await page.locator('.set-chip', { hasText: '42,5×10' }).waitFor();
+  await page.locator('.set-chip', { hasText: '42,5×9' }).waitFor();
+  await page.locator('.timer').waitFor();
   await page.getByText('Sitzhöhe 4').waitFor();
 
   step('add a cardio machine');
@@ -150,7 +152,7 @@ try {
   const dayOffset = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE'); };
   await page.getByRole('navigation').getByRole('link', { name: 'Training' }).click();
   await page.getByRole('button', { name: 'Datum ändern' }).click();
-  await page.getByLabel('Datum').fill(dayOffset(1));
+  await page.getByLabel('Datum', { exact: true }).fill(dayOffset(1));
   await page.getByLabel('Von (optional)').fill('18:00');
   await page.getByLabel('Bis (optional)').fill('19:10');
   await shot('10a-change-date');
@@ -158,7 +160,7 @@ try {
   await page.getByText('18:00–19:10 · 1 h 10 min').waitFor();
   await page.getByRole('navigation').getByRole('link', { name: 'Training' }).click();
   await page.getByRole('button', { name: 'Vergangenes Training eintragen' }).click();
-  await page.getByLabel('Datum').fill(dayOffset(2));
+  await page.getByLabel('Datum', { exact: true }).fill(dayOffset(2));
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.getByRole('tab', { name: 'Alle' }).click();
   await page.getByPlaceholder('Geräte oder Muskeln suchen').fill('leg press');
@@ -180,7 +182,7 @@ try {
   await page.locator('button.machine-row:visible', { hasText: 'Leg Press' }).first().click();
   await page.getByRole('link', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Datum ändern' }).click();
-  await page.getByLabel('Datum').fill(dayOffset(3));
+  await page.getByLabel('Datum', { exact: true }).fill(dayOffset(3));
   await page.getByLabel('Von (optional)').fill('');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.getByRole('button', { name: 'Training beenden' }).click();
@@ -195,10 +197,10 @@ try {
   await page.getByRole('button', { name: 'Kopieren' }).click();
   await shot('10c-copy-dialog');
   await page.getByRole('button', { name: 'Anderer Tag' }).click();
-  await page.getByLabel('Datum').fill(dayOffset(4));
+  await page.getByLabel('Datum', { exact: true }).fill(dayOffset(4));
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.getByText('Training kopiert').waitFor();
-  await page.getByText('1 × 10 @ 42,5 kg').waitFor();
+  await page.locator('.set-chip', { hasText: '42,5×10' }).waitFor();
   await page.getByText('Foot plate 2').waitFor();
   await page.getByRole('navigation').getByRole('link', { name: 'Verlauf' }).click();
   await page.getByText('5 Trainings').waitFor();

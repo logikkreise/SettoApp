@@ -164,11 +164,14 @@ export async function renderWorkout({ id }) {
   const entries = await Promise.all(w.entries.map(async (e) => {
     const machine = await getMachine(e.machineId);
     const profile = await store.getProfile(e.machineId);
+    const gain = await weightGain(e, w);
     return h('a', { class: 'card entry-card', href: `#/w/${w.id}/e/${e.id}` },
       await machineThumb(machine || { name: e.machineName }, profile),
       h('div', { class: 'entry-body' },
-        h('h3', {}, machine?.name || e.machineName || t('workout.unknownMachine')),
-        h('p', {}, entrySummary(e, machine) || h('span', { class: 'muted' }, t('workout.nothingLogged'))),
+        h('div', { class: 'name-row' },
+          h('h3', {}, machine?.name || e.machineName || t('workout.unknownMachine')),
+          gain ? h('span', { class: 'badge up' }, gain) : null),
+        setChips(e) || h('p', {}, entrySummary(e, machine) || h('span', { class: 'muted' }, t('workout.nothingLogged'))),
         settingsChips(e, machine, profile),
       ),
       icon('chevron', 'icon chevron'),
@@ -235,16 +238,82 @@ export async function renderWorkout({ id }) {
     },
   }, t('workout.changeDate'));
 
-  return h('section', { class: 'view' },
-    pageHeader(active ? t('workout.title') : fmtDate(w.startedAt), { back: active ? null : '#/history', sub, actions: [editTimes], settings: active }),
+  // A running workout with a known start shows a live timer; tapping it changes the date and times.
+  const live = active && !w.timeUnknown;
+  const headerAction = live ? liveTimer(w.startedAt, editTimes) : editTimes;
+
+  let bottom;
+  if (active) {
+    const kg = totalVolume(w);
+    bottom = h('div', { class: 'action-bar' },
+      h('span', { class: 'action-sum' }, [t('count.machines', { n: w.entries.length }), kg].filter(Boolean).join(' · ')),
+      actions);
+  } else {
+    bottom = h('div', { class: 'row-actions' }, actions);
+  }
+
+  return h('section', { class: `view${active ? ' has-action-bar' : ''}` },
+    pageHeader(active ? t('workout.title') : fmtDate(w.startedAt), { back: active ? null : '#/history', sub, actions: [headerAction], settings: active }),
     entries.length ? h('div', { class: 'stack' }, entries) : emptyState(t('workout.noMachines'), t('workout.noMachinesText')),
-    h('a', { class: 'btn block', href: `#/machines?pick=${w.id}` }, icon('plus'), t('workout.addMachine')),
+    h('a', { class: 'btn block dashed', href: `#/machines?pick=${w.id}` }, icon('plus'), t('workout.addMachine')),
     h('div', { class: 'field' },
       h('label', { for: 'w-note' }, t('workout.notes')),
       h('textarea', { id: 'w-note', rows: 2, placeholder: t('workout.notesPlaceholder'), oninput: (e) => { w.note = e.target.value; saveNote(); } }, w.note || ''),
     ),
-    h('div', { class: 'row-actions' }, actions),
+    bottom,
   );
+}
+
+/** Ticking "12:34" pill for a running workout. Keeps the button's action (change date and times). */
+function liveTimer(startedAt, button) {
+  const start = new Date(startedAt).getTime();
+  const text = h('span', { class: 'timer-text' });
+  const tick = () => {
+    const sec = Math.max(0, Math.floor((Date.now() - start) / 1000));
+    const pad = (n) => String(n).padStart(2, '0');
+    const hrs = Math.floor(sec / 3600);
+    text.textContent = hrs ? `${hrs}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}` : `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
+  };
+  tick();
+  const timer = setInterval(() => {
+    if (!text.isConnected) clearInterval(timer);
+    else tick();
+  }, 1000);
+  button.className = 'timer';
+  button.setAttribute('aria-label', t('workout.changeDate'));
+  button.replaceChildren(h('span', { class: 'live', 'aria-hidden': 'true' }), text);
+  return button;
+}
+
+/** Strength sets as chips, e.g. [42,5×10] [42,5×9] kg. Null for cardio or empty entries. */
+function setChips(entry) {
+  if (entry.kind === 'cardio') return null;
+  const sets = (entry.sets || []).filter((s) => s.weight != null || s.reps != null);
+  if (!sets.length) return null;
+  return h('div', { class: 'set-chips' },
+    sets.map((s) => h('span', { class: 'set-chip' }, `${s.weight != null ? fmtNum(s.weight) : '–'}×${s.reps ?? '?'}`)),
+    h('span', { class: 'muted small' }, entry.unit || 'kg'));
+}
+
+/** "+2,5 kg" when the heaviest set beats the heaviest set of the previous time on this machine. */
+async function weightGain(entry, workout) {
+  if (entry.kind === 'cardio') return null;
+  const max = (sets) => Math.max(-Infinity, ...(sets || []).map((s) => s.weight).filter((v) => v != null));
+  const now = max(entry.sets);
+  if (!Number.isFinite(now)) return null;
+  const prev = (await store.entriesFor(entry.machineId)).find((r) =>
+    r.entry.id !== entry.id && r.workout.startedAt < workout.startedAt && (r.entry.unit || 'kg') === (entry.unit || 'kg'));
+  const before = max(prev?.entry.sets);
+  if (!Number.isFinite(before) || now <= before) return null;
+  return `+${fmtNum(now - before)} ${entry.unit || 'kg'}`;
+}
+
+/** "3.850 kg" total volume of a workout's strength sets, or null. */
+function totalVolume(w) {
+  const byUnit = {};
+  for (const e of w.entries) if (e.kind !== 'cardio') byUnit[e.unit || 'kg'] = (byUnit[e.unit || 'kg'] || 0) + volume(e.sets);
+  const parts = Object.entries(byUnit).filter(([, v]) => v).map(([u, v]) => `${fmtNum(v, 0)} ${u}`);
+  return parts.length ? parts.join(' + ') : null;
 }
 
 // ---- Copying a workout ----

@@ -430,3 +430,31 @@ fieldset.muscles legend { font-size: 0.85rem; color: var(--muted); font-weight: 
 .fav-tile .thumb.md { width: 100%; height: 76px; margin-bottom: 6px; }
 .fav-tile strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; }
 .fav-tile .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- running workout ---- */
+.timer {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: #101413; color: var(--primary);
+  font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+@media (prefers-color-scheme: dark) { .timer { background: var(--surface-2); } }
+.timer .live { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px rgb(182 242 74 / 25%); }
+.timer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge.up { margin: 0; background: var(--primary); color: var(--primary-ink); vertical-align: 0; }
+.set-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.set-chip { padding: 2px 9px; border-radius: 8px; background: var(--surface-2); font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.btn.dashed { background: transparent; border: 1.5px dashed var(--border); color: var(--muted); }
+.view.has-action-bar { padding-bottom: 72px; }
+.action-bar {
+  position: fixed; z-index: 9; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px);
+  width: min(616px, calc(100% - 24px));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 8px 8px 18px; border-radius: 22px;
+  background: #101413; color: #eef2ef; box-shadow: 0 8px 28px rgb(0 0 0 / 25%);
+}
+@media (prefers-color-scheme: dark) { .action-bar { background: #222827; border: 1px solid var(--border); } }
+.action-sum { min-width: 0; color: #97a39e; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.action-bar .btn { min-height: 48px; flex: none; }
+.view.has-action-bar ~ #toast, body:has(.action-bar) #toast { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 84px); }
