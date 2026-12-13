@@ -269,6 +269,8 @@ export default {
   'settings.storage': 'Speicher',
   'settings.about': 'Über Setto',
   'settings.aboutText': 'Setto {version}. Ein schlankes Trainingslog, das offline funktioniert. Kein Konto, kein Tracking, keine Daten auf Servern.',
+  'settings.sourceText': 'Setto ist Open Source (GPL-3.0). Du kannst es auf deinem eigenen Webserver betreiben:',
+  'settings.sourceLink': 'Quellcode auf GitHub',
   'settings.trademarks': 'Technogym und gym80 sind Marken ihrer Inhaber. Setto steht in keiner Verbindung zu ihnen. Gerätenamen dienen nur zur Beschreibung der Geräte; die Zeichnungen sind Settos eigene.',
 
   'import.notJson': 'Diese Datei ist kein gültiges JSON.',

@@ -57,6 +57,22 @@ Service workers need `localhost` or HTTPS.
 
 Live at https://setto.logikkreise.de, served by nginx from a git checkout. Every push to `main` is tested and deployed by `.github/workflows/deploy.yml`. Server setup and updates: [deploy/README.md](deploy/README.md). The nginx site is in `deploy/nginx/`.
 
+## Host your own
+
+Setto is a static site, so any web server that can serve files over HTTPS will do. Nothing runs on the server and no data is stored there; every user's data stays in their own browser.
+
+1. Get the code: `git clone https://github.com/logikkreise/SettoApp.git /var/www/setto` (or download the ZIP from GitHub).
+2. Point your web server at that folder. For nginx, start from [`deploy/nginx/`](deploy/nginx/) and change the domain name.
+3. Serve it over HTTPS (for example with Let's Encrypt / certbot). Service workers, offline use and "Add to home screen" only work over HTTPS.
+4. Send `Cache-Control: no-cache` for `sw.js`, `index.html` and `manifest.webmanifest` so users get updates.
+5. To update later: `git -C /var/www/setto pull`.
+
+The full step-by-step setup for Ubuntu with nginx, including automatic deploys from GitHub Actions, is in [deploy/README.md](deploy/README.md).
+
 ## Images
 
 Technogym and gym80 product photos can't be used in a public app, so Setto uses its own simple line drawings, one per machine type (`image.key` in the catalog), and lets users add a photo of their own machine, kept on the device. The drawings live in `DRAWINGS` in `js/illustrations.js` (64×64 SVG, stroked with `currentColor`, so they follow the theme). Manufacturer names are used only as plain text to describe the equipment; no logos.
+
+## License
+
+Setto is free software under the [GNU General Public License v3.0 or later](LICENSE). You may run, study, change and share it; if you distribute a modified version, it must be under the same license with its source code available.
