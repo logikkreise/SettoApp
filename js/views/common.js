@@ -27,10 +27,11 @@ export function icon(name, cls = 'icon') {
 }
 
 /** Page header with optional back link (or app logo), trailing actions and a settings link. */
-export function pageHeader(title, { back, actions = [], sub, logo, settings } = {}) {
+export function pageHeader(title, { back, actions = [], sub, logo, settings, thumb } = {}) {
   return h('header', { class: 'page-header' },
     back ? h('a', { class: 'icon-btn', href: back, 'aria-label': t('common.back') }, icon('back')) : null,
     logo ? h('span', { class: 'logo', html: LOGO }) : null,
+    thumb || null,
     h('div', { class: 'page-title' }, h('h1', {}, title), sub ? h('p', { class: 'muted small' }, sub) : null),
     h('div', { class: 'page-actions' }, actions,
       settings ? h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': t('nav.settings') }, icon('settings')) : null),
@@ -45,7 +46,7 @@ export async function machineThumb(machine, profile, size = 'sm') {
 }
 
 /** One input for a machine setting. onChange(value) gets a string, number or null. */
-export function settingField(setting, value, onChange, { onRemove } = {}) {
+export function settingField(setting, value, onChange, { onRemove, compact } = {}) {
   const id = `set-${setting.id}`;
   let input;
   if (setting.type === 'choice') {
@@ -64,6 +65,14 @@ export function settingField(setting, value, onChange, { onRemove } = {}) {
       id, type: 'text', autocomplete: 'off', autocapitalize: 'characters', value: value ?? '',
       oninput: (e) => onChange(e.target.value.trim() || null),
     });
+  }
+  if (compact) {
+    // Pill: "Sitzhöhe [4]" with an optional × for user-added settings.
+    return h('div', { class: 'field pill-field' },
+      h('label', { for: id }, setting.label),
+      h('div', { class: 'input-wrap' }, input, setting.unit ? h('span', { class: 'unit' }, setting.unit) : null),
+      onRemove ? h('button', { type: 'button', class: 'icon-btn small', onclick: onRemove, 'aria-label': t('setting.removeLabel', { name: setting.label }) }, icon('close')) : null,
+    );
   }
   return h('div', { class: 'field' },
     h('div', { class: 'field-head' },

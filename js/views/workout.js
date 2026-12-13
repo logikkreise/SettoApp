@@ -298,14 +298,11 @@ function setChips(entry) {
 /** "+2,5 kg" when the heaviest set beats the heaviest set of the previous time on this machine. */
 async function weightGain(entry, workout) {
   if (entry.kind === 'cardio') return null;
-  const max = (sets) => Math.max(-Infinity, ...(sets || []).map((s) => s.weight).filter((v) => v != null));
-  const now = max(entry.sets);
-  if (!Number.isFinite(now)) return null;
+  if (!entry.sets?.some((s) => s.weight != null)) return null;
   const prev = (await store.entriesFor(entry.machineId)).find((r) =>
     r.entry.id !== entry.id && r.workout.startedAt < workout.startedAt && (r.entry.unit || 'kg') === (entry.unit || 'kg'));
-  const before = max(prev?.entry.sets);
-  if (!Number.isFinite(before) || now <= before) return null;
-  return `+${fmtNum(now - before)} ${entry.unit || 'kg'}`;
+  const gain = prev ? gainOver(entry.sets, prev.entry.sets) : null;
+  return gain ? `+${fmtNum(gain)} ${entry.unit || 'kg'}` : null;
 }
 
 /** "3.850 kg" total volume of a workout's strength sets, or null. */
@@ -420,7 +417,15 @@ export async function renderEntry({ wid, eid }) {
   const cardio = entry.kind === 'cardio';
   const step = entry.unit === 'lb' ? prefs.stepLb : prefs.stepKg;
 
+  const gainText = h('span', { class: 'gain-hint' });
+  const updateGain = () => {
+    const g = !cardio && last && (last.entry.unit || 'kg') === (entry.unit || 'kg') ? gainOver(entry.sets, last.entry.sets) : null;
+    gainText.textContent = g ? t('entry.gain', { value: `${fmtNum(g)} ${entry.unit || 'kg'}` }) : '';
+  };
+  updateGain();
+
   const save = debounced(async () => {
+    updateGain();
     await store.saveWorkout(w);
     // The live workout's settings become the remembered settings for this machine.
     if (isActive) {
@@ -435,6 +440,7 @@ export async function renderEntry({ wid, eid }) {
     entry.settings[s.id] = v;
     save();
   }, s.extra ? {
+    compact: !cardio,
     onRemove: async () => {
       profile.extraSettings = profile.extraSettings.filter((x) => x.id !== s.id);
       delete profile.settings[s.id];
@@ -442,10 +448,10 @@ export async function renderEntry({ wid, eid }) {
       await store.saveProfile(profile);
       rerender();
     },
-  } : {}));
+  } : { compact: !cardio }));
 
   const addSettingBtn = h('button', {
-    type: 'button', class: 'link-btn',
+    type: 'button', class: cardio ? 'link-btn' : 'add-pill',
     onclick: async () => {
       const label = await promptText(t('setting.addTitle'), t('setting.addPlaceholder'));
       if (!label) return;
@@ -479,7 +485,7 @@ export async function renderEntry({ wid, eid }) {
       ),
       h('div', { class: 'sets' }, rows),
       h('button', {
-        class: 'btn block',
+        class: 'btn block dashed',
         onclick: async () => {
           const prev = entry.sets[entry.sets.length - 1];
           entry.sets.push({ weight: prev?.weight ?? null, reps: prev?.reps ?? null });
@@ -494,9 +500,9 @@ export async function renderEntry({ wid, eid }) {
   // Last time
   let lastBox = null;
   if (last) {
-    lastBox = h('div', { class: 'last-time' },
+    lastBox = h('div', { class: 'last-strip' },
       h('span', { class: 'muted small' }, `${t('entry.lastTime')} · ${fmtDate(last.workout.startedAt, { day: 'numeric', month: 'short' })}`),
-      h('span', {}, entrySummary(last.entry, machine) || '–'),
+      h('strong', {}, entrySummary(last.entry, machine) || '–'),
       !cardio && last.entry.sets.length ? h('button', {
         class: 'link-btn',
         onclick: async () => {
@@ -509,35 +515,46 @@ export async function renderEntry({ wid, eid }) {
     );
   }
 
-  return h('section', { class: 'view' },
-    pageHeader(machine.name, { back: `#/w/${w.id}`, sub: subtitle(machine) }),
-    h('div', { class: 'machine-head' },
-      h('a', { href: `#/machine/${encodeURIComponent(machine.id)}`, 'aria-label': t('entry.machineDetails') }, await machineThumb(machine, profile, 'md')),
-      lastBox || h('p', { class: 'muted small' }, t('entry.firstTime')),
-    ),
-    h('section', { class: 'section' },
-      h('div', { class: 'section-head' }, h('h2', {}, cardio ? t('entry.session') : t('entry.machineSettings')), addSettingBtn),
-      settingFields.length ? h('div', { class: 'grid-fields' }, settingFields) : h('p', { class: 'muted small' }, t('entry.noSettings')),
-    ),
+  const thumb = h('a', { href: `#/machine/${encodeURIComponent(machine.id)}`, class: 'head-thumb', 'aria-label': t('entry.machineDetails') }, await machineThumb(machine, profile, 'sm'));
+  const settingsBlock = cardio
+    ? h('section', { class: 'section' },
+      h('div', { class: 'section-head' }, h('h2', {}, t('entry.session')), addSettingBtn),
+      settingFields.length ? h('div', { class: 'grid-fields' }, settingFields) : h('p', { class: 'muted small' }, t('entry.noSettings')))
+    : h('section', { class: 'section', 'aria-label': t('entry.machineSettings') },
+      h('div', { class: 'setting-pills' }, settingFields, addSettingBtn));
+
+  return h('section', { class: 'view has-action-bar' },
+    pageHeader(machine.name, { back: `#/w/${w.id}`, sub: subtitle(machine), thumb }),
+    settingsBlock,
+    lastBox || h('p', { class: 'muted small' }, t('entry.firstTime')),
     setsSection,
     h('div', { class: 'field' },
       h('label', { for: 'e-note' }, t('common.note')),
       h('input', { id: 'e-note', type: 'text', value: entry.note || '', placeholder: t('entry.notePlaceholder'), oninput: (e) => { entry.note = e.target.value; save(); } }),
     ),
-    h('div', { class: 'row-actions' },
-      h('button', {
-        class: 'btn ghost danger-text',
-        onclick: async () => {
-          if (!(await confirmDialog(t('entry.removeTitle'), t('entry.removeText', { name: machine.name }), t('common.remove'), true))) return;
-          await save.flush();
-          w.entries = w.entries.filter((e) => e.id !== entry.id);
-          await store.saveWorkout(w);
-          go(`#/w/${w.id}`);
-        },
-      }, t('common.remove')),
+    h('button', {
+      class: 'link-btn center danger-text',
+      onclick: async () => {
+        if (!(await confirmDialog(t('entry.removeTitle'), t('entry.removeText', { name: machine.name }), t('common.remove'), true))) return;
+        await save.flush();
+        w.entries = w.entries.filter((e) => e.id !== entry.id);
+        await store.saveWorkout(w);
+        go(`#/w/${w.id}`);
+      },
+    }, t('entry.removeMachine')),
+    h('div', { class: 'action-bar' },
+      gainText,
       h('a', { class: 'btn primary', href: `#/w/${w.id}` }, t('common.done')),
     ),
   );
+}
+
+/** How much heavier the heaviest set is than the heaviest set of `before`, or null. */
+function gainOver(sets, before) {
+  const max = (list) => Math.max(-Infinity, ...(list || []).map((x) => x.weight).filter((v) => v != null));
+  const a = max(sets);
+  const b = max(before);
+  return Number.isFinite(a) && Number.isFinite(b) && a > b ? Math.round((a - b) * 100) / 100 : null;
 }
 
 function stepper({ value, step, label, suffix, onChange }) {
