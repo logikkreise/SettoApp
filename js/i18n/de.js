@@ -44,6 +44,11 @@ export default {
   'today.logPast': 'Vergangenes Training eintragen',
   'today.pastTitle': 'Wann hast du trainiert?',
   'today.repeatLast': 'Letztes Training wiederholen',
+  'today.repeat': 'Wiederholen',
+  'today.inARow': { one: 'Woche in Folge', other: 'Wochen in Folge' },
+  'today.weekDays': { one: 'Diese Woche {n} Training', other: 'Diese Woche {n} Trainings' },
+  'today.favHint': 'Tippen zum Loslegen',
+  'today.startWith': 'Training mit {name} starten',
 
   'workout.title': 'Training',
   'workout.volume': '{value} Volumen',
