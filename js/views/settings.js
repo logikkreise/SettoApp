@@ -92,7 +92,7 @@ export async function renderSettings() {
   })();
 
   return h('section', { class: 'view' },
-    pageHeader(t('settings.title')),
+    pageHeader(t('settings.title'), { back: '#/' }),
     h('section', { class: 'section card' },
       h('h2', {}, t('settings.language')),
       h('div', { class: 'setting-row' }, h('label', { for: 'lang' }, t('settings.appLanguage')), langSelect),

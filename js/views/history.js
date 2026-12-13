@@ -11,7 +11,7 @@ export async function renderHistory() {
   const workouts = await store.listWorkouts();
   if (!workouts.length) {
     return h('section', { class: 'view' },
-      pageHeader(t('history.title')),
+      pageHeader(t('history.title'), { settings: true }),
       emptyState(t('history.empty'), t('history.emptyText'), h('a', { class: 'btn primary', href: '#/' }, t('common.startAWorkout'))),
     );
   }
@@ -24,7 +24,7 @@ export async function renderHistory() {
   }
 
   return h('section', { class: 'view' },
-    pageHeader(t('history.title'), { sub: t('count.workouts', { n: workouts.length }) }),
+    pageHeader(t('history.title'), { sub: t('count.workouts', { n: workouts.length }), settings: true }),
     [...months].map(([month, items]) => h('div', { class: 'month' },
       h('h2', { class: 'group-title' }, month),
       h('div', { class: 'stack' }, items.map((w) => h('a', { class: 'card link-card workout-row', href: `#/w/${w.id}` },
