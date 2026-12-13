@@ -6,7 +6,7 @@ import { buildBackup, validateBackup, mergeData, dataUrlToBlob } from '../backup
 import { rerender } from '../router.js';
 import { isoDay, fmtNum, fmtDate } from '../util.js';
 import { pageHeader } from './common.js';
-import { APP_VERSION } from '../version.js';
+import { APP_VERSION, REPO_URL } from '../version.js';
 import { t, LANGUAGES, languageChoice, setLanguage, detectLanguage } from '../i18n.js';
 
 export async function renderSettings() {
@@ -127,6 +127,10 @@ export async function renderSettings() {
     h('section', { class: 'section card' },
       h('h2', {}, t('settings.about')),
       h('p', { class: 'small' }, t('settings.aboutText', { version: APP_VERSION })),
+      h('p', { class: 'small' },
+        t('settings.sourceText') + ' ',
+        h('a', { class: 'text-link', href: REPO_URL, target: '_blank', rel: 'noopener' }, t('settings.sourceLink')),
+      ),
       h('p', { class: 'muted small' }, t('settings.trademarks')),
     ),
   );
