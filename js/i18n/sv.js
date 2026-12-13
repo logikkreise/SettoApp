@@ -269,7 +269,7 @@ export default {
   'settings.storage': 'Lagring',
   'settings.about': 'Om Setto',
   'settings.aboutText': 'Setto {version}. En smidig träningslogg som fungerar offline. Inget konto, ingen spårning, ingen lagring på servrar.',
-  'settings.sourceText': 'Setto är öppen källkod. Du kan köra det på din egen webbserver:',
+  'settings.sourceText': 'Setto är öppen källkod (GPL-3.0). Du kan köra det på din egen webbserver:',
   'settings.sourceLink': 'Källkod på GitHub',
   'settings.trademarks': 'Technogym och gym80 är varumärken som tillhör sina ägare. Setto har ingen koppling till dem. Maskinnamnen används bara för att beskriva utrustningen; teckningarna är Settos egna.',
 

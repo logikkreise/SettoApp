@@ -273,7 +273,7 @@ export default {
   'settings.storage': 'Storage',
   'settings.about': 'About',
   'settings.aboutText': 'Setto {version}. A slim gym log that works offline. No account, no tracking, no server storage.',
-  'settings.sourceText': 'Setto is open source. Host your own copy on any web server:',
+  'settings.sourceText': 'Setto is open source (GPL-3.0). Host your own copy on any web server:',
   'settings.sourceLink': 'Source code on GitHub',
   'settings.trademarks': 'Technogym and gym80 are trademarks of their owners. Setto is not affiliated with them. Machine names are used only to describe the equipment; drawings are Setto’s own.',
 

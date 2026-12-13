@@ -72,3 +72,7 @@ The full step-by-step setup for Ubuntu with nginx, including automatic deploys f
 ## Images
 
 Technogym and gym80 product photos can't be used in a public app, so Setto uses its own simple line drawings, one per machine type (`image.key` in the catalog), and lets users add a photo of their own machine, kept on the device. The drawings live in `DRAWINGS` in `js/illustrations.js` (64×64 SVG, stroked with `currentColor`, so they follow the theme). Manufacturer names are used only as plain text to describe the equipment; no logos.
+
+## License
+
+Setto is free software under the [GNU General Public License v3.0 or later](LICENSE). You may run, study, change and share it; if you distribute a modified version, it must be under the same license with its source code available.
