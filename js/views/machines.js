@@ -129,6 +129,7 @@ export async function renderMachines({ query: params }) {
     pageHeader(pickFor ? t('workout.addMachine') : t('machines.title'), {
       back: pickFor ? `#/w/${pickFor}` : null,
       actions: [h('a', { class: 'btn small', href: `#/machine-new${pickFor ? `?pick=${pickFor}` : ''}` }, icon('plus'), t('machines.custom'))],
+      settings: !pickFor,
     }),
     h('div', { class: 'sticky-tools' }, search, chips),
     list,

@@ -55,7 +55,7 @@ export async function renderToday() {
   }
 
   return h('section', { class: 'view' },
-    pageHeader('Setto', { logo: true }),
+    pageHeader('Setto', { logo: true, settings: true }),
     h('div', { class: 'hero' },
       h('p', { class: 'muted' }, last ? t('today.ready') : t('today.intro')),
       startBtn,
@@ -162,7 +162,7 @@ export async function renderWorkout({ id }) {
   }, t('workout.changeDate'));
 
   return h('section', { class: 'view' },
-    pageHeader(active ? t('workout.title') : fmtDate(w.startedAt), { back: active ? null : '#/history', sub, actions: [editTimes] }),
+    pageHeader(active ? t('workout.title') : fmtDate(w.startedAt), { back: active ? null : '#/history', sub, actions: [editTimes], settings: active }),
     entries.length ? h('div', { class: 'stack' }, entries) : emptyState(t('workout.noMachines'), t('workout.noMachinesText')),
     h('a', { class: 'btn block', href: `#/machines?pick=${w.id}` }, icon('plus'), t('workout.addMachine')),
     h('div', { class: 'field' },

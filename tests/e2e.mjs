@@ -118,7 +118,8 @@ try {
   await shot('09-machine-progress');
 
   step('export backup');
-  await page.getByRole('navigation').getByRole('link', { name: 'Einstellungen' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Verlauf' }).click();
+  await page.getByRole('link', { name: 'Einstellungen' }).click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Sicherung exportieren' }).click()]);
   const backupPath = await download.path();
   const backup = JSON.parse(await readFile(backupPath, 'utf8'));
@@ -212,7 +213,7 @@ try {
   await page.getByText('6 Trainings').waitFor();
 
   step('switch language: Swedish, then English');
-  await page.getByRole('navigation').getByRole('link', { name: 'Einstellungen' }).click();
+  await page.getByRole('link', { name: 'Einstellungen' }).click();
   await page.getByLabel('App-Sprache').selectOption('sv');
   await page.getByRole('heading', { name: 'Inställningar' }).waitFor();
   assert.equal(await page.locator('html').getAttribute('lang'), 'sv');
@@ -222,7 +223,8 @@ try {
   await page.getByText('Sittande horisontell press').waitFor();
   await page.getByLabel('Sitthöjd').waitFor();
   await shot('11-swedish');
-  await page.getByRole('navigation').getByRole('link', { name: 'Inställningar' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Historik' }).click();
+  await page.getByRole('link', { name: 'Inställningar' }).click();
   await page.getByLabel('Appens språk').selectOption('en');
   await page.getByRole('heading', { name: 'Settings' }).waitFor();
   await page.reload();

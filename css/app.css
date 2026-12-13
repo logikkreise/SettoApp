@@ -11,12 +11,15 @@
   --accent-strong: #3f7206;
   --accent-ink: #ffffff;
   --accent-soft: #e6f3d3;
+  --primary: #b6f24a; /* brand lime, used as a fill with dark ink in both themes */
+  --primary-ink: #101413;
   --danger: #c2372b;
   --star: #e0a400;
-  --radius: 14px;
-  --radius-sm: 10px;
-  --tabbar-h: 64px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --tabbar-h: 68px;
+  --shadow: 0 1px 2px rgb(16 20 19 / 6%), 0 4px 16px rgb(16 20 19 / 5%);
+  --card-border: transparent;
   color-scheme: light;
 }
 
@@ -35,6 +38,7 @@
     --danger: #ff7a6b;
     --star: #ffcc3d;
     --shadow: none;
+    --card-border: var(--border);
     color-scheme: dark;
   }
 }
@@ -60,7 +64,7 @@ main {
 }
 
 h1, h2, h3 { margin: 0; line-height: 1.2; }
-h1 { font-size: 1.6rem; letter-spacing: -0.01em; }
+h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
 h2 { font-size: 1.05rem; }
 h3 { font-size: 1rem; }
 p { margin: 0; }
@@ -97,7 +101,7 @@ a.text-link { color: var(--accent); text-decoration: underline; }
   touch-action: manipulation;
 }
 .btn:active { transform: scale(0.98); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); font-weight: 700; }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn.ghost { background: transparent; border-color: transparent; }
 .btn.small { min-height: 36px; padding: 0 12px; font-size: 0.9rem; }
@@ -132,7 +136,7 @@ a.text-link { color: var(--accent); text-decoration: underline; }
 
 /* ---- cards ---- */
 .card {
-  background: var(--surface); border: 1px solid var(--border);
+  background: var(--surface); border: 1px solid var(--card-border);
   border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
 }
 .link-card { display: block; }
@@ -294,7 +298,7 @@ fieldset.muscles legend { font-size: 0.85rem; color: var(--muted); font-weight: 
 .stat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stat-tile {
   display: flex; flex-direction: column; gap: 2px; min-width: 0;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px;
+  background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow);
 }
 .stat-tile strong { font-size: 1.25rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stat-tile .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -345,7 +349,7 @@ fieldset.muscles legend { font-size: 0.85rem; color: var(--muted); font-weight: 
 /* ---- tab bar ---- */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
@@ -353,12 +357,13 @@ fieldset.muscles legend { font-size: 0.85rem; color: var(--muted); font-weight: 
   border-top: 1px solid var(--border);
 }
 .tabbar a {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  color: var(--muted); font-size: 0.72rem; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: var(--muted); font-size: 0.75rem; font-weight: 600;
 }
+.tabbar .pill { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 999px; }
 .tabbar svg { width: 24px; height: 24px; }
 .tabbar a.on { color: var(--text); }
-.tabbar a.on svg { color: var(--accent-strong); }
+.tabbar a.on .pill { background: var(--primary); color: var(--primary-ink); }
 
 /* ---- toast & dialog ---- */
 #toast {
@@ -370,7 +375,7 @@ fieldset.muscles legend { font-size: 0.85rem; color: var(--muted); font-weight: 
   transition: opacity 0.2s, transform 0.2s;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-#toast .btn { min-height: 32px; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+#toast .btn { min-height: 32px; background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 
 .dialog {
   width: min(420px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: var(--radius);

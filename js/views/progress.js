@@ -89,7 +89,7 @@ export async function renderProgress() {
   const logged = workouts.filter((w) => w.entries?.length);
   if (!logged.length) {
     return h('section', { class: 'view' },
-      pageHeader(t('progress.title')),
+      pageHeader(t('progress.title'), { settings: true }),
       emptyState(t('progress.empty'), t('progress.emptyText'),
         h('a', { class: 'btn primary', href: '#/' }, t('common.startAWorkout'))),
     );
@@ -160,7 +160,7 @@ export async function renderProgress() {
   }
 
   return h('section', { class: 'view' },
-    pageHeader(t('progress.title'), { sub: t('progress.loggedCount', { n: logged.length }) }),
+    pageHeader(t('progress.title'), { sub: t('progress.loggedCount', { n: logged.length }), settings: true }),
     tiles,
     h('section', { class: 'card section' }, h('h2', {}, t('progress.perWeek')), weeklyBox),
     h('section', { class: 'section' },
