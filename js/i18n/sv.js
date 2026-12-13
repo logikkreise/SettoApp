@@ -44,6 +44,11 @@ export default {
   'today.logPast': 'Logga ett tidigare pass',
   'today.pastTitle': 'När tränade du?',
   'today.repeatLast': 'Upprepa senaste passet',
+  'today.repeat': 'Upprepa',
+  'today.inARow': { one: 'vecka i rad', other: 'veckor i rad' },
+  'today.weekDays': { one: '{n} pass denna vecka', other: '{n} pass denna vecka' },
+  'today.favHint': 'Tryck för att starta',
+  'today.startWith': 'Starta pass med {name}',
 
   'workout.title': 'Pass',
   'workout.volume': '{value} volym',

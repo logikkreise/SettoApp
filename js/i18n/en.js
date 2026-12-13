@@ -48,6 +48,11 @@ export default {
   'today.logPast': 'Log a past workout',
   'today.pastTitle': 'When did you train?',
   'today.repeatLast': 'Repeat last workout',
+  'today.repeat': 'Repeat',
+  'today.inARow': { one: 'week in a row', other: 'weeks in a row' },
+  'today.weekDays': { one: '{n} workout this week', other: '{n} workouts this week' },
+  'today.favHint': 'Tap to start',
+  'today.startWith': 'Start a workout with {name}',
 
   'workout.title': 'Workout',
   'workout.volume': '{value} volume',

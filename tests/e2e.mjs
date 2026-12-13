@@ -212,6 +212,18 @@ try {
   await page.getByRole('navigation').getByRole('link', { name: 'Verlauf' }).click();
   await page.getByText('6 Trainings').waitFor();
 
+  step('start screen: week card and a favourite starts a workout');
+  await page.getByRole('navigation').getByRole('link', { name: 'Training' }).click();
+  await page.locator('.week-card .day.done').first().waitFor();
+  await page.locator('.last-card').waitFor();
+  await shot('12-start-filled');
+  await page.getByRole('button', { name: 'Training mit Hammer Row starten' }).click();
+  await page.getByRole('heading', { name: 'Hammer Row' }).waitFor();
+  await page.getByRole('link', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: 'Training beenden' }).click();
+  await page.getByText('Training gespeichert').waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Verlauf' }).click();
+
   step('switch language: Swedish, then English');
   await page.getByRole('link', { name: 'Einstellungen' }).click();
   await page.getByLabel('App-Sprache').selectOption('sv');

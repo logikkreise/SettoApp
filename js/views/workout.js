@@ -6,7 +6,8 @@ import { getMachine, isCardio, settingsFor, subtitle } from '../catalog.js';
 import { go, rerender, debounced } from '../router.js';
 import { uid, fmtDate, fmtTime, fmtDuration, fmtNum, fmtInputNum, parseNum, volume, isoDay, isoTime, workoutTimes, workoutDuration } from '../util.js';
 import { pageHeader, machineThumb, settingField, entrySummary, settingsChips, emptyState, icon } from './common.js';
-import { t } from '../i18n.js';
+import { weekStart, weekStreak } from '../progress.js';
+import { t, locale } from '../i18n.js';
 
 // ---- Today ----
 
@@ -17,7 +18,7 @@ export async function renderToday() {
   const workouts = await store.listWorkouts();
   const last = workouts[0];
   const startBtn = h('button', {
-    class: 'btn primary big',
+    class: 'btn primary big block',
     onclick: async () => {
       const w = await store.startWorkout();
       go(`#/machines?pick=${w.id}`);
@@ -25,7 +26,7 @@ export async function renderToday() {
   }, t('today.start'));
 
   const pastBtn = h('button', {
-    class: 'link-btn',
+    class: 'link-btn center',
     onclick: async () => {
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
@@ -36,33 +37,106 @@ export async function renderToday() {
     },
   }, t('today.logPast'));
 
-  const repeatBtn = last?.entries.length ? h('button', {
-    class: 'link-btn',
-    onclick: async () => {
-      const w = await store.copyWorkout(last);
-      toast(t('workout.copied'));
-      go(`#/w/${w.id}`);
-    },
-  }, t('today.repeatLast')) : null;
-
-  let lastCard = null;
-  if (last) {
-    lastCard = h('a', { class: 'card link-card', href: `#/w/${last.id}` },
-      h('p', { class: 'muted small' }, t('today.last')),
-      h('h3', {}, fmtDate(last.startedAt)),
-      h('p', { class: 'muted' }, workoutStats(last)),
-    );
-  }
-
   return h('section', { class: 'view' },
     pageHeader('Setto', { logo: true, settings: true }),
-    h('div', { class: 'hero' },
-      h('p', { class: 'muted' }, last ? t('today.ready') : t('today.intro')),
-      startBtn,
-      pastBtn,
-      repeatBtn,
+    weekCard(workouts, startBtn),
+    workouts.length ? null : h('p', { class: 'muted' }, t('today.intro')),
+    last?.entries.length ? await lastWorkoutCard(last) : null,
+    await favoritesRow(),
+    pastBtn,
+  );
+}
+
+/** Dark card with this week's training days (Mon–Sun), the week streak and the start button. */
+function weekCard(workouts, startBtn) {
+  const logged = workouts.filter((w) => w.entries?.length);
+  const monday = weekStart(Date.now());
+  const trained = new Set(logged.map((w) => isoDay(new Date(w.startedAt))));
+  const todayKey = isoDay();
+  const narrow = new Intl.DateTimeFormat(locale(), { weekday: 'narrow' });
+  const long = new Intl.DateTimeFormat(locale(), { weekday: 'long' });
+  let count = 0;
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(d.getDate() + i);
+    const key = isoDay(d);
+    const done = trained.has(key);
+    days.push(h('div', { class: `day${done ? ' done' : ''}${key === todayKey ? ' today' : ''}`, title: long.format(d) },
+      h('span', { class: 'dot', html: done ? CHECK : '' }),
+      h('span', { 'aria-hidden': 'true' }, narrow.format(d)),
+    ));
+  }
+  for (const w of logged) if (weekStart(new Date(w.startedAt).getTime()) === monday) count += 1;
+  const streak = weekStreak(logged);
+  return h('div', { class: 'week-card' },
+    h('div', { class: 'week-top' },
+      h('div', {},
+        h('p', { class: 'week-label' }, t('progress.thisWeek')),
+        h('p', { class: 'week-count' }, `${count} ${t('unit.workouts', { n: count })}`),
+      ),
+      streak ? h('div', { class: 'week-streak' }, h('strong', {}, String(streak)), h('span', {}, t('today.inARow', { n: streak }))) : null,
     ),
-    lastCard,
+    h('div', { class: 'week-days', role: 'img', 'aria-label': t('today.weekDays', { n: count }) }, days),
+    startBtn,
+  );
+}
+
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const REPEAT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
+
+async function lastWorkoutCard(last) {
+  const ids = [...new Set(last.entries.map((e) => e.machineId))].slice(0, 6);
+  const thumbs = await Promise.all(ids.map(async (id) => {
+    const [machine, profile] = await Promise.all([getMachine(id), store.getProfile(id)]);
+    return machineThumb(machine || { name: id }, profile, 'xs');
+  }));
+  return h('div', { class: 'card last-card' },
+    h('a', { href: `#/w/${last.id}`, class: 'last-head' },
+      h('p', { class: 'muted small' }, `${t('today.last')} · ${fmtDate(last.startedAt, { weekday: 'short', day: 'numeric', month: 'short' })}`),
+      h('h3', {}, workoutStats(last)),
+      h('div', { class: 'mini-thumbs' }, thumbs),
+    ),
+    h('button', {
+      class: 'btn soft block',
+      'aria-label': t('today.repeatLast'),
+      onclick: async () => {
+        const w = await store.copyWorkout(last);
+        toast(t('workout.copied'));
+        go(`#/w/${w.id}`);
+      },
+    }, h('span', { class: 'icon', html: REPEAT }), t('today.repeat')),
+  );
+}
+
+/** Favourite machines as tiles; a tap starts a workout with that machine. */
+async function favoritesRow() {
+  const favs = (await store.listProfiles()).filter((p) => p.favorite);
+  if (!favs.length) return null;
+  const tiles = (await Promise.all(favs.map(async (profile) => {
+    const machine = await getMachine(profile.id);
+    if (!machine) return null;
+    const last = await store.lastEntryFor(machine.id);
+    let info = subtitle(machine);
+    if (last) {
+      const weights = (last.entry.sets || []).map((s) => s.weight).filter((v) => v != null);
+      info = weights.length ? `${fmtNum(Math.max(...weights))} ${last.entry.unit || 'kg'}` : entrySummary(last.entry, machine) || info;
+    }
+    return { machine, profile, info, lastAt: last?.workout.startedAt || '' };
+  }))).filter(Boolean);
+  if (!tiles.length) return null;
+  tiles.sort((a, b) => b.lastAt.localeCompare(a.lastAt) || a.machine.name.localeCompare(b.machine.name));
+  return h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', {}, t('machines.favorites')), h('span', { class: 'muted small' }, t('today.favHint'))),
+    h('div', { class: 'fav-row' }, await Promise.all(tiles.map(async ({ machine, profile, info }) => h('button', {
+      class: 'fav-tile',
+      'aria-label': t('today.startWith', { name: machine.name }),
+      onclick: async () => {
+        const w = await store.startWorkout();
+        const eid = await addEntry(w.id, machine.id);
+        go(`#/w/${w.id}/e/${eid}`);
+      },
+    }, await machineThumb(machine, profile, 'md'), h('strong', {}, machine.name), h('span', { class: 'muted small' }, info))))),
   );
 }
 
